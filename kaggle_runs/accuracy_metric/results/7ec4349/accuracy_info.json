@@ -1,0 +1,69 @@
+{
+ "env": {
+  "tag": "7ec4349",
+  "torch": "2.11.0+cu130",
+  "cuda": "13.0",
+  "python": "3.13.16",
+  "gpu": "Tesla T4",
+  "device": "cuda",
+  "cpu": "x86_64",
+  "threads": 2,
+  "numba_threads": 4
+ },
+ "hawkes_file": "/usr/local/lib/python3.13/dist-packages/hawkes/__init__.py",
+ "Hawkes.__init__": "(self, gamma: torch.Tensor, gamma_param: bool, base_process: hawkes.models.poisson.poisson_base.PoissonBase, alpha_init: torch.Tensor | float | None = None, penalization: hawkes.models.hawkes.hawkes_base.HawkesPenalty = HawkesPenalty(alpha=None, gamma=None, penalize_alpha_diag=True), transformation=Transformation(forward=<built-in function softplus>, inverse=<function _softplus_inv at 0x7ea6c12cde40>), runtime_config=RuntimeConfig(deterministic_sim=False, profile_mem_iters=0, profile_mem_entries=100000, check_grad_epsilon=False, detect_anomalies=False, use_autograd_gradients=False, intensity_implementation='parallel', prefix_scan_implementation='blelloch'), device: str | None = None)",
+ "Hawkes.nll": "(self, seq: hawkes.utils.utils.EventSequence, batch_size: int | None = None)",
+ "Hawkes.fit": "(self, seq: hawkes.utils.utils.EventSequence, fit_config=FitConfig(num_steps=1000, batch_size=None, monitor_interval=100, learning_rate=0.01)) -> list[float]",
+ "Hawkes.intensity_states": "(self, seq: hawkes.utils.utils.EventSequence, bounds: tuple[int, int] | None = None, prev_state: torch.Tensor | None = None, next_state: bool = False, full_states: bool = True)",
+ "Hawkes.intensity_at_events": "(self, seq: hawkes.utils.utils.EventSequence, states: torch.Tensor, full_intensity: bool = True)",
+ "Hawkes.simulate": "(self, max_events: int = 1000)",
+ "RuntimeConfig_fields": [
+  "deterministic_sim",
+  "profile_mem_iters",
+  "profile_mem_entries",
+  "check_grad_epsilon",
+  "detect_anomalies",
+  "use_autograd_gradients",
+  "intensity_implementation",
+  "prefix_scan_implementation"
+ ],
+ "FitConfig_fields": [
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate"
+ ],
+ "_hawkes_nll_functions": [
+  "Any",
+  "Callable",
+  "HawkesIntegratedExcitation",
+  "HawkesLogSumIntensity",
+  "_compute_alpha_grad",
+  "_compute_gamma_grad",
+  "_torch_scan",
+  "config",
+  "math",
+  "torch",
+  "utils"
+ ],
+ "_hawkes_reference_importable": "ModuleNotFoundError(\"No module named 'hawkes.models.hawkes.hawkes_nll_function'\")",
+ "convention_check": {
+  "L_lib": -648.4253406524658,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_gamma": [
+   3
+  ],
+  "_alpha": [
+   3,
+   6,
+   6
+  ],
+  "base_process._mu": [
+   6
+  ]
+ }
+}

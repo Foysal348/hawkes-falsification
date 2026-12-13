@@ -1,12 +1,25 @@
 # Falsification: Hawkes processes on GPU (arXiv 2604.01342)
 
-**Verdict: the claim card's falsification criterion is met for the commit the card pins (7ec4349), on all three clauses.**
-This is a verdict on the card and on that release, not on every later version of the code. In detail:
-- **Scaling: strong.** At N = 2^25 ≈ 3.4×10^7 (the card's size) the pinned library makes a single 125 GiB allocation, above the 80 GiB bound by itself.
-- **γ-gradient accuracy: strong for the pinned release.** Error up to 7.0e-4 against the card's 1e-4 bound. It disappears after the authors' fix (858dc43, 2 Nov 2026). That fix predates the paper's v3 (7 Nov 2026), which is the version that has Appendix D, so the v3 accuracy figures were plausibly produced with fixed code.
+**Correction (2026-12-14).** Earlier versions of this README said the claim card pins commit 7ec4349. It does not: the card names no commit. 7ec4349 was the repository HEAD when I screened the paper (30 Oct 2026). The paper-time code is, by the authors' own branch name, `old/paper-version`, commit **ae72972** (8 Dec 2025, before arXiv v1). Run 3 (below, decision rules fixed before it starts) tests ae72972 directly; until its results are in, the verdict below applies to 7ec4349 only.
+
+**Run 2 verdict (commit 7ec4349): the claim card's falsification criterion is met on all three clauses.** This is a verdict on that commit, not on the paper-time code or on later commits. In detail:
+- **Scaling: strong.** At N = 2^25 ≈ 3.4×10^7 (the card's size) 7ec4349 makes a single 125 GiB allocation, above the 80 GiB bound by itself.
+- **γ-gradient accuracy: strong for 7ec4349.** Error up to 7.0e-4 against the card's 1e-4 bound. It disappears after the authors' fix (858dc43, 2 Nov 2026). That fix predates the paper's v3 (7 Nov 2026), which is the version that has Appendix D, so the v3 accuracy figures were plausibly produced with fixed code.
 - **Speed: weak to moderate, and only against the card's wording.** The card's criterion asks for ≥10x over "a well-implemented sequential recurrence on a multicore CPU"; I measure 9.3x and 8.3x against a 16-core compiled recurrence, 7–17% below the bar. The paper itself compares against a sequential recurrence that does not parallelise across its 64 cores; against my single-thread recurrence the GPU is 69–75x faster, so the paper's "orders of magnitude" against its own baseline is not contradicted.
 
 Later commits fix the scaling and γ problems: HEAD with the CUB scan passes the scaling clause and the γ check, and is 16–19x faster than my 16-core CPU.
+
+## Run 3: the paper-time code ae72972, decision rules fixed and pushed before the run
+
+Run 3 (`falsify/hawkes_paper_bench.py`, CPU baseline `falsify/hawkes_fast.py` validated by `falsify/test_hawkes_fast.py`) tests HawkesTorch at **ae72972** (`old/paper-version`, the code the paper was written with). GPU: an A100 80GB (the paper's GPU) if available, otherwise an H200 with the CUDA allocator capped at 80 GiB. CPU timings on the GPU VM's host and on a separate 31-vCPU CPU VM.
+
+Why a new CPU baseline: my run-2 recurrence decays two dense state vectors at every event and lets them sink into float32 denormals, which are very slow on x86. `hawkes_fast.py` applies the decay lazily (O(M) work per event only for the two dot products and one axpy), flushes values below 1e-30, and parallelises over contiguous time chunks with exact chunk states. It matches my float64 reference to float32 round-off (`test_hawkes_fast.py`) and is about 20x faster than the run-2 code on one thread.
+
+Rules (per clause, for ae72972):
+1. **Speed.** Baseline: my compiled multicore float32 recurrence (`fast_par`, all threads), epoch = NLL + all gradients + the fit loop's L1 hinge gradient + an Adam step; library epoch = the fit loop body (nll + L1 penalty + backward + Adam step) with manual gradients, fastest of blelloch / hillis-steele. Statistic: median s/epoch (GPU epochs 6–25; CPU epochs 2–10). **FALSIFIED (speed)** if library-GPU is less than 10x faster than the multicore CPU at both N = 131072 and N = 262144, with the CPU measured on the best host available in the run (GPU-VM host or 31-vCPU VM). Also reported: 1-thread CPU, the library's autograd mode, and the library's own sequential implementation on the CPU (the paper's baseline).
+2. **Scaling.** The library's own `fit()` at N = 2^24 and 2^25 (M = 1000, K = 3, batch 2^19, 3 steps), each in a fresh process, allocator capped at 80 GiB. **FALSIFIED (scaling)** if it fails at N = 2^25. If it succeeds, the scaling clause is **not** falsified for the paper code, and the 7ec4349 out-of-memory is a later regression; I will state that.
+3. **Accuracy.** M = 10, K = 3, 5 seeds × 10 epochs, N = 10^2…10^6 on my data and 10^2…10^5 on the authors' own simulator setting with the authors' initial point. **FALSIFIED (accuracy)** if, at shift 0, some gradient (μ, α or γ) of the library exceeds 1e-4 in the vector-norm relative error, or the γ-gradient exceeds 1e-4 in the per-element max-relative error, in a case where my float32 recurrence at the same iterate stays below 1e-4 in that metric. The library's sequential implementation and its autograd mode are reported against the same float64 reference.
+4. If a step fails for a reason that is not the library's fault, that clause is INCONCLUSIVE. The overall verdict for ae72972 is stated per clause, with its strength.
 
 ## Results (1x H200, 16 vCPU; run 2, `lor_runs/run2/`)
 
@@ -32,7 +45,7 @@ Later commits fix the scaling and γ problems: HEAD with the CUB scan passes the
 
 **3. Accuracy** (Appendix D protocol; plain columns = library vs my float64 recurrence on the same float32 times; `results/*/accuracy_rows.json`)
 
-| N | 7ec4349 (pinned), epoch 0, 5 seeds | 7ec4349, worst over 10 epochs × 5 seeds | 858dc43 (γ fix), worst | HEAD, worst | HEAD + CUB, worst | a correct float32 recurrence (control, epoch-0 point) |
+| N | 7ec4349, epoch 0, 5 seeds | 7ec4349, worst over 10 epochs × 5 seeds | 858dc43 (γ fix), worst | HEAD, worst | HEAD + CUB, worst | a correct float32 recurrence (control, epoch-0 point) |
 |---|---|---|---|---|---|---|
 | 10^2 | 2.0e-6 – 5.0e-6 | **1.7e-4** | 3.6e-6 | 2.8e-6 | 2.7e-6 | — |
 | 10^3 | 1.1e-5 – 4.4e-5 | 8.3e-5 | 6.0e-7 | 4.5e-7 | 4.4e-7 | — |
@@ -43,22 +56,28 @@ Later commits fix the scaling and γ problems: HEAD with the CUB scan passes the
 - At 7ec4349 the γ-gradient exceeds the 1e-4 bound at 3 of the 4 N tested (not at N = 10^3), worst 7.0e-4 at N = 10^5, and already at epoch 0 (far from the optimum) at N = 10^5. This is the absolute-time form of the γ-gradient that the authors replaced in 858dc43 ("gamma grad fix").
 - Intensities (≤ 3.6e-7) and the log-likelihood (≤ 1.5e-7) are within bounds at every commit.
 - Time-shift test (all times + 1e5, extra evidence only): at 7ec4349 the γ error reaches 9.5e-1 (N = 100), 1.7e-2, 6.0e-3 and 3.5e-3 (N = 10^3 … 10^5); `results/7ec4349/accuracy_rows.json`, rows with shift ≠ 0.
-- Which code the paper used. The paper names no commit, only the repository. Commit dates: 7ec4349 30 Oct 2026, 858dc43 ("gamma grad fix") 2 Nov 2026, 52b7bbf 26 Nov 2026. arXiv versions: v1 1 Apr, v2 5 May, v3 7 Nov 2026. The pinned commit comes from the claim card. The v3 accuracy appendix may have used the fixed code.
+- Which code the paper used. The paper names no commit, only the repository. Commit dates: 7ec4349 30 Oct 2026, 858dc43 ("gamma grad fix") 2 Nov 2026, 52b7bbf 26 Nov 2026. arXiv versions: v1 1 Apr, v2 5 May, v3 7 Nov 2026. The claim card pins no commit; 7ec4349 was the HEAD when I screened the paper. The paper-time code is ae72972 (run 3). The v3 accuracy appendix may have used the fixed code.
 
-**Deviation from my written accuracy rule, stated openly.**
-- Read literally, my rule ("any gradient error above 1e-4") also triggers on the μ- and α-gradients at every commit, including the fixed ones.
-- I do not count those. Near the optimum those gradients approach zero, and the max-relative metric explodes even for a correct float32 implementation.
-- `falsify/control_fp32.py` shows this with my validated recurrence (`lor_runs/run2/control_fp32_output.txt`):
-  - at N = 10^5, μ 1.4e-3 and α 1.4e-1 near the optimum, against 1.2e-5 and 1.0e-5 far from it;
-  - γ stays ≤ 1e-5 in both cases.
-- The accuracy verdict therefore rests on γ alone, which fails at epoch 0 and passes after the fix.
+**Deviation from my written accuracy rule, stated openly, and the check that settles it.**
+- Read literally, my rule ("any gradient error above 1e-4", per-element max-relative) also triggers on the μ- and α-gradients at every commit, including the fixed ones (e.g. α up to 3–6 at N = 10^5–10^6).
+- I do not count those, and a follow-up run shows why (Kaggle, Tesla T4, torch 2.11/CUDA 13, same scripts; `kaggle_runs/accuracy_metric/`). At every epoch it also evaluates **my own float32 recurrence at the same parameter iterate** the library is at (`*_ctrl`), and the **vector-norm relative error** ‖g − g*‖/‖g*‖ (`*_norm`):
+
+| N = 10^5, shift 0, worst over 5 seeds × 10 epochs | α max-rel | α control max-rel | α norm-rel | α control norm-rel | γ max-rel | γ norm-rel |
+|---|---|---|---|---|---|---|
+| 7ec4349 | 3.4 | 3.6 | 3.3e-5 | 3.3e-5 | **9.5e-4** | **1.6e-4** |
+| 858dc43 | 5.1 | 5.6 | 3.3e-5 | 3.3e-5 | 2.6e-7 | 2.5e-7 |
+| 52b7bbf | 18.6 | 20.5 | 3.3e-5 | 3.3e-5 | 3.3e-7 | 3.2e-7 |
+
+  - A correct float32 recurrence shows the same α/μ max-relative excursions as the library, at the same iterates. They come from individual gradient entries that pass through zero during the fit, not from the library. In norm, the library's α/μ gradients are within 4e-5 at every commit and N.
+  - γ is different: at 7ec4349 its error is ~70x above my float32 recurrence at the same iterate (9.5e-4 vs 1.3e-5) and exceeds 1e-4 in both metrics; at 858dc43 and HEAD it matches the control.
+- So the accuracy verdict rests on γ. The T4 rerun reproduces it on different hardware and software (7ec4349 γ worst: 8.5e-5, 9.3e-5, 1.5e-4, 9.5e-4 at N = 10^2…10^5, vs 1.7e-4, 8.3e-5, 2.1e-4, 7.0e-4 on the H200).
 
 ## Caveats
 - **CPU size.** The CPU arm had 16 vCPUs, not the paper's 64. This makes the speed clause harder to falsify, not easier.
 - **Versions.** Python, torch, CUDA and numba versions are in `results/pip_freeze_base.txt` and `results/nvidia_smi_start.txt`; the installed package reports version 0.1.0 at every commit, so commits are identified by hash (`logs/install_*.log`).
 - **Simulation parameters.** The paper does not give the simulation parameters. I used γ = 1.5, one hub row of 0.1, and base rates 0.1/0.01 (see `hawkes_sim.py`). Timing does not depend on them (O(N·M·K) work per epoch); accuracy can, which is why I also report the time-shift and control columns.
 - **Scaling run.** The scaling test uses M = 1000, the Figure 2 setting.
-- **Missing pinned-commit summary.** The 7ec4349 accuracy summary file was not written because of the N = 10^6 crash. Its per-row data for N ≤ 10^5 is in `results/7ec4349/accuracy_rows.json`.
+- **Missing 7ec4349 summary.** The 7ec4349 accuracy summary file was not written because of the N = 10^6 crash. Its per-row data for N ≤ 10^5 is in `results/7ec4349/accuracy_rows.json`.
 
 I tested the three clauses of the claim card (its numbers are read off the paper's Figure 2 and Appendix D) with the authors' library HawkesTorch:
 
@@ -66,7 +85,7 @@ I tested the three clauses of the claim card (its numbers are read off the paper
 2. fitting sequences of N ≈ 3.4e7 events within 80 GiB;
 3. intensities and gradients equal to the sequential recurrence up to float32 round-off (Appendix D: below 1e-5 for intensities, 1e-4 for gradients).
 
-The library is tested at the commit pinned by the claim card (7ec4349), at the gamma-gradient fix (858dc43) and at
+The library is tested at 7ec4349 (repository HEAD at screening time; the card pins no commit), at the gamma-gradient fix (858dc43) and at
 HEAD (52b7bbf, with and without its CUB scan). The comparison point is my own float64 reference
 (`falsify/hawkes_ref.py`), validated by `falsify/test_hawkes_ref.py` against float64 autograd and finite differences.
 
@@ -83,6 +102,7 @@ falsify/control_fp32.py      control for the accuracy metric (float32 vs float64
 results/, logs/              run 2 output (verbatim, from hawkes_results.tgz)
 lor_runs/                    the cloud agent's reports and tarballs; run 1 failed (my venv bug, see NOTE.md)
 docs/LOR_PROMPT_H1.txt       the exact prompt given to the Lor VM agent
+kaggle_runs/accuracy_metric/ accuracy rerun on a T4 with the _ctrl and _norm columns (kernel log + per-commit logs/JSON)
 ```
 
 
@@ -95,7 +115,7 @@ sequential recurrence on a multicore CPU at N ≈ 10^5 to 3×10^5. A refutation 
 N ≳ 10^7 events with bounded memory, or if its intensities or gradients differ from the sequential recurrence by more
 than float32 round-off (... below 10^-5 for intensities and below 10^-4 for gradients)."*
 
-How I apply it, fixed in advance. The verdict is for the commit the card pins (7ec4349). The other commits (858dc43,
+How I apply it, fixed in advance. The verdict is for 7ec4349 (I then believed the card pinned it; it does not). The other commits (858dc43,
 the gamma-gradient fix, and HEAD 52b7bbf with and without CUB) are reported next to it, but they do not decide it.
 
 1. **Speed.** I take the median epoch time over epochs 6–25 (`hawkes_lib_bench.py --mode timing`).

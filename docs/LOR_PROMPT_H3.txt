@@ -1,0 +1,1267 @@
+Run 3 for the Hawkes job (arXiv 2604.01342): test the PAPER-TIME code (HawkesTorch commit ae72972, branch old/paper-version). Two VMs, run in parallel. Please do exactly this.
+
+VM A (GPU): ONE GPU VM with 1x A100 80GB if Lor offers it; if not, 1x H200. As many vCPUs as that VM allows. Nonpreemptible, internet on, expiry 8 hours (safety net only, no cost cap).
+VM B (CPU): ONE CPU-only VM with 31 vCPU and 32 GiB RAM, internet on, nonpreemptible, expiry 4 hours.
+On each VM put all of its steps in ONE run so it finishes and can be deleted without me. Report `nproc`, `lscpu | grep -i "model name"` and (VM A) `nvidia-smi` for each.
+
+STEP 1 (both VMs) - setup:
+```
+python3 -m venv /opt/h3 && source /opt/h3/bin/activate
+pip install -q --upgrade pip
+# VM A:
+pip install -q torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128
+# VM B:
+pip install -q torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+# both:
+pip install -q numba numpy scipy
+git clone -q https://github.com/ahmrr/HawkesTorch ~/HawkesTorch
+cd ~/HawkesTorch && git checkout -q ae72972b6c5ddae0062fc4759f2f656ff1e418bd && git log -1 --format='%H %ad %s'
+mkdir -p ~/h3/falsify ~/h3/results ~/h3/logs && cd ~/h3
+export PYTHONPATH=$HOME/HawkesTorch/src      # the authors' own way to run this commit (examples/run.sh)
+pip freeze > results/pip_freeze_$(hostname).txt
+```
+Save the five files below into ~/h3/falsify/ EXACTLY as given (do not edit them), then `sha256sum falsify/*.py`. Expected:
+   2f4ab4c7083fa7c52b56550886f4afff696934f55748f0be68301151f0ba2dbd  falsify/hawkes_ref.py
+   f117c5d08cd34cfe32a45ab6647e197c017332bbfc02dc9abf2b535b64112fad  falsify/hawkes_sim.py
+   a0618a5e2c5d8ef311cb09d609810328ed14f976dd0ab7727748be88ed117f79  falsify/hawkes_fast.py
+   3dc98332552f85dc38240057dae3c9e39e6272c948148fdd304b841f626ed99a  falsify/test_hawkes_fast.py
+   56e4c96c8808cc536f18ecc5d8a6a55ffedc14ec1f1f39b9a2d0581b6ef8865f  falsify/hawkes_paper_bench.py
+If any differs, stop and tell me.
+
+STEP 2 (both VMs) - validation of my CPU baseline (must print ALL CHECKS PASSED; if not, show the output and stop that VM):
+```
+python falsify/test_hawkes_fast.py --time > logs/test_fast_$(hostname).log 2>&1; tail -25 logs/test_fast_$(hostname).log
+```
+
+STEP 3 (VM A only), from ~/h3 with the venv active and PYTHONPATH set, each to its log:
+```
+P="python falsify/hawkes_paper_bench.py"
+$P --mode probe    --out results/probe                                             > logs/probe.log 2>&1
+$P --mode accuracy --out results/acc_appd    --data appd    --ns 100,1000,10000,100000,1000000 > logs/acc_appd.log 2>&1
+$P --mode accuracy --out results/acc_authors --data authors --ns 100,1000,10000,100000         > logs/acc_authors.log 2>&1
+$P --mode timing   --out results/timing      --ns 32768,65536,131072,262144,524288              > logs/timing_gpu_vm.log 2>&1
+$P --mode memory   --out results/memory      --ns 16777216,33554432 --mem_cap_gib 80            > logs/memory.log 2>&1
+```
+If one command fails, keep its log and continue with the next.
+
+STEP 4 (VM A only) - the authors' OpenReview supplementary (read only, do not run anything from it):
+```
+cd ~/h3 && mkdir -p supp && cd supp
+curl -sL -o supp.zip "https://openreview.net/attachment?id=6yoruSsZzc&name=supplementary_material" && file supp.zip && unzip -q -o supp.zip
+find . -type f | head -100 > ../results/supp_files.txt
+grep -rn -i -E "thread|num_threads|set_num_threads|cpus|cores|OMP_NUM" --include=*.smk --include=*.py --include=*.sh --include=*.yaml --include=*.yml --include=Snakefile . > ../results/supp_threads_grep.txt 2>&1
+cd ~/h3
+```
+If the download fails or needs a login, say so and go on.
+
+STEP 5 (VM B only), from ~/h3:
+```
+python falsify/hawkes_paper_bench.py --mode cpu --out results/timing_cpu_vm --ns 32768,65536,131072,262144,524288 > logs/timing_cpu_vm.log 2>&1
+```
+
+STEP 6 - deliver:
+- On each VM: `tar czf h3_$(hostname).tgz results logs falsify supp/*.txt 2>/dev/null || tar czf h3_$(hostname).tgz results logs falsify`, save both tarballs as Lor artifacts and give me the links.
+- Paste in full: both test_fast logs (last 25 lines); logs/probe.log lines from "alpha_convention" and "convention_check"; the SUMMARY block (from the line starting "SUMMARY" to the end) of acc_appd.log, acc_authors.log, timing_gpu_vm.log and timing_cpu_vm.log; every "MEMORY_ROW" line of memory.log; results/supp_threads_grep.txt (first 60 lines) and the first 40 lines of results/supp_files.txt; every line containing "Error", "error" or "Traceback" in any log (first 40).
+- The GPU model actually used (A100 80GB or H200), `nproc` and CPU model of both VMs, torch/numba versions.
+- Then delete both VMs, show `lor vm get` proving each is gone, and the estimated credit used.
+
+Do not interpret the numbers; report verbatim and flag anything unusual. Do not edit the scripts.
+
+=== FILE falsify/hawkes_ref.py
+```python
+"""Independent reference implementation of the multivariate exponential Hawkes log-likelihood and its exact gradients.
+
+Model (paper eq. 1, constant base rate):  lambda_p(t) = mu_p + sum_{j: t_j < t} sum_k alpha[k, p, m_j] * gamma_k * exp(-gamma_k (t - t_j))
+Log-likelihood (eq. 2):                   L = sum_i log lambda_{m_i}(t_i) - sum_p int_0^T lambda_p(t) dt
+Here alpha has shape [K, M, M] and alpha[k, p, q] is the influence of node q on node p, as in HawkesTorch.
+
+Everything is written in event AGES (t - t_j), never in absolute times, so nothing cancels catastrophically.
+Per kernel k, two source-indexed states (q = source node):
+    S[k, q](t) = sum_{j: m_j = q, t_j < t} exp(-gamma_k (t - t_j))
+    U[k, q](t) = sum_{j: m_j = q, t_j < t} (t - t_j) exp(-gamma_k (t - t_j))
+Between consecutive events (gap dt, d = exp(-gamma_k dt), previous event at node q0):
+    S <- d * (S + e_q0)
+    U <- d * (U + dt * (S_old + e_q0))
+Then  R_k(t_i) = alpha[k, m_i, :] . S[k]   and   Q_k(t_i) = alpha[k, m_i, :] . U[k]
+      lambda_i = mu[m_i] + sum_k gamma_k R_k
+      d lambda_i / d mu[p]         = [p == m_i]
+      d lambda_i / d alpha[k,p,q]  = [p == m_i] * gamma_k * S[k, q]
+      d lambda_i / d gamma_k       = R_k - gamma_k * Q_k
+Integral terms (closed form):
+      int lambda_p = mu_p T + sum_j sum_k alpha[k, p, m_j] (1 - exp(-gamma_k (T - t_j)))
+      d/d gamma_k of it = sum_j sum_p alpha[k, p, m_j] (T - t_j) exp(-gamma_k (T - t_j))
+
+Cost is O(N * M * K) per evaluation, the same as the paper's sequential recurrence and its prefix scan.
+
+Functions:
+  loglik_and_grads(ti, mi, T, mu, alpha, gamma, dtype)    numba, sequential, 1 thread (float64 reference or float32 baseline)
+  loglik_and_grads_parallel(...)                           numba, two passes parallel over source-node blocks (multicore baseline)
+  naive_loglik_torch(...)                                  O(N^2) torch version, for autograd validation at small N
+"""
+import math
+
+import numba as nb
+import numpy as np
+
+
+@nb.njit(cache=True)
+def _integral(ti, mi, T, mu, alpha, gamma, g_mu, g_alpha, g_gamma):
+    """Closed-form compensator and its gradients, grouped by source node: O(N K + K M^2)."""
+    N = ti.shape[0]
+    K, M, _ = alpha.shape
+    dt_ = alpha.dtype.type
+    c1 = np.zeros((K, M), dtype=np.float64)   # sum over events of node q of (1 - e^{-gamma_k (T - t_j)})
+    c2 = np.zeros((K, M), dtype=np.float64)   # sum over events of node q of (T - t_j) e^{-gamma_k (T - t_j)}
+    for j in range(N):
+        q = mi[j]
+        age = T - ti[j]
+        for k in range(K):
+            g = np.float64(gamma[k])
+            c1[k, q] += -math.expm1(-g * age)
+            c2[k, q] += age * math.exp(-g * age)
+    integ = np.float64(0.0)
+    for p in range(M):
+        integ += np.float64(mu[p]) * T
+        g_mu[p] -= dt_(T)
+    for k in range(K):
+        for q in range(M):
+            colsum = np.float64(0.0)
+            for p in range(M):
+                colsum += np.float64(alpha[k, p, q])
+            integ += colsum * c1[k, q]
+            g_gamma[k] -= dt_(colsum * c2[k, q])
+        for p in range(M):
+            for q in range(M):
+                g_alpha[k, p, q] -= dt_(c1[k, q])
+    return integ
+
+
+@nb.njit(cache=True, fastmath=True)
+def _seq(ti, mi, T, mu, alpha, gamma):
+    N = ti.shape[0]
+    K, M, _ = alpha.shape
+    dt_ = alpha.dtype.type
+    S = np.zeros((K, M), dtype=alpha.dtype)
+    U = np.zeros((K, M), dtype=alpha.dtype)
+    g_mu = np.zeros(M, dtype=alpha.dtype)
+    g_alpha = np.zeros((K, M, M), dtype=alpha.dtype)
+    g_gamma = np.zeros(K, dtype=alpha.dtype)
+    logsum = np.float64(0.0)
+    lam_out = np.empty(N, dtype=alpha.dtype)
+    R = np.zeros(K, dtype=alpha.dtype)
+    Q = np.zeros(K, dtype=alpha.dtype)
+    for i in range(N):
+        p = mi[i]
+        dt = dt_(ti[i] - ti[i - 1]) if i > 0 else dt_(0.0)
+        lam = mu[p]
+        for k in range(K):
+            d = dt_(math.exp(-gamma[k] * dt))
+            Sk = S[k]
+            Uk = U[k]
+            a = alpha[k, p]
+            if i > 0:
+                Sk[mi[i - 1]] += dt_(1.0)   # the previous event joins the history (age 0)
+            r = dt_(0.0)
+            qq = dt_(0.0)
+            for q in range(M):              # decay and dot products fused in one branch-free pass
+                s_new = d * Sk[q]
+                u_new = d * (Uk[q] + dt * Sk[q])
+                Sk[q] = s_new
+                Uk[q] = u_new
+                r += a[q] * s_new
+                qq += a[q] * u_new
+            R[k] = r
+            Q[k] = qq
+            lam += gamma[k] * r
+        lam_out[i] = lam
+        logsum += math.log(lam)
+        inv = dt_(1.0) / lam
+        g_mu[p] += inv
+        for k in range(K):
+            g_gamma[k] += (R[k] - gamma[k] * Q[k]) * inv
+            c = gamma[k] * inv
+            ga = g_alpha[k, p]
+            Sk = S[k]
+            for q in range(M):
+                ga[q] += c * Sk[q]
+    integ = _integral(ti, mi, np.float64(T), mu, alpha, gamma, g_mu, g_alpha, g_gamma)
+    return logsum - integ, g_mu, g_alpha, g_gamma, lam_out
+
+
+def loglik_and_grads(ti, mi, T, mu, alpha, gamma, dtype=np.float64):
+    """Returns (L, dL/dmu [M], dL/dalpha [K,M,M], dL/dgamma [K], intensities [N]) in `dtype`.
+    Inter-event gaps are formed in float64 from the given times, then cast, as a float32 run would see them."""
+    ti64 = np.ascontiguousarray(ti, dtype=np.float64)
+    L, gm, ga, gg, lam = _seq(ti64, np.ascontiguousarray(mi, dtype=np.int64), float(T),
+                              np.ascontiguousarray(mu, dtype=dtype), np.ascontiguousarray(alpha, dtype=dtype),
+                              np.ascontiguousarray(gamma, dtype=dtype))
+    return L, gm, ga, gg, lam
+
+
+# ---------------------------------------------------------------- multicore baseline (two passes over node blocks)
+@nb.njit(parallel=True, cache=True, fastmath=True)
+def _par_pass1(ti, mi, alpha, gamma, nblk):
+    """Each block owns source nodes [b0, b1) and accumulates its share of R_k(t_i), Q_k(t_i) for every event."""
+    N = ti.shape[0]
+    K, M, _ = alpha.shape
+    dt_ = alpha.dtype.type
+    partR = np.zeros((nblk, N, K), dtype=alpha.dtype)
+    partQ = np.zeros((nblk, N, K), dtype=alpha.dtype)
+    for b in nb.prange(nblk):
+        b0 = b * M // nblk
+        b1 = (b + 1) * M // nblk
+        S = np.zeros((K, b1 - b0), dtype=alpha.dtype)
+        U = np.zeros((K, b1 - b0), dtype=alpha.dtype)
+        for i in range(N):
+            p = mi[i]
+            if i > 0:
+                dt = dt_(ti[i] - ti[i - 1])
+                q0 = mi[i - 1]
+                for k in range(K):
+                    d = dt_(math.exp(-gamma[k] * dt))
+                    if b0 <= q0 < b1:
+                        S[k, q0 - b0] += dt_(1.0)
+                    for qi in range(b1 - b0):
+                        U[k, qi] = d * (U[k, qi] + dt * S[k, qi])
+                        S[k, qi] = d * S[k, qi]
+            for k in range(K):
+                r = dt_(0.0)
+                qq = dt_(0.0)
+                for qi in range(b1 - b0):
+                    a = alpha[k, p, qi + b0]
+                    r += a * S[k, qi]
+                    qq += a * U[k, qi]
+                partR[b, i, k] = r
+                partQ[b, i, k] = qq
+    return partR, partQ
+
+
+@nb.njit(parallel=True, cache=True, fastmath=True)
+def _par_pass2(ti, mi, alpha, gamma, inv_lam, nblk):
+    """Each block recomputes its S states and accumulates d L / d alpha[k, :, block]."""
+    N = ti.shape[0]
+    K, M, _ = alpha.shape
+    dt_ = alpha.dtype.type
+    g_alpha = np.zeros((K, M, M), dtype=alpha.dtype)
+    for b in nb.prange(nblk):
+        b0 = b * M // nblk
+        b1 = (b + 1) * M // nblk
+        S = np.zeros((K, b1 - b0), dtype=alpha.dtype)
+        for i in range(N):
+            p = mi[i]
+            if i > 0:
+                dt = dt_(ti[i] - ti[i - 1])
+                q0 = mi[i - 1]
+                for k in range(K):
+                    d = dt_(math.exp(-gamma[k] * dt))
+                    if b0 <= q0 < b1:
+                        S[k, q0 - b0] += dt_(1.0)
+                    for qi in range(b1 - b0):
+                        S[k, qi] = d * S[k, qi]
+            for k in range(K):
+                c = gamma[k] * inv_lam[i]
+                for qi in range(b1 - b0):
+                    g_alpha[k, p, qi + b0] += c * S[k, qi]
+    return g_alpha
+
+
+@nb.njit(cache=True)
+def _par_finish(ti, mi, T, mu, alpha, gamma, R, Q, g_alpha):
+    N = ti.shape[0]
+    K, M, _ = alpha.shape
+    dt_ = alpha.dtype.type
+    g_mu = np.zeros(M, dtype=alpha.dtype)
+    g_gamma = np.zeros(K, dtype=alpha.dtype)
+    lam = np.empty(N, dtype=alpha.dtype)
+    logsum = np.float64(0.0)
+    for i in range(N):
+        l = mu[mi[i]]
+        for k in range(K):
+            l += gamma[k] * R[i, k]
+        lam[i] = l
+        logsum += math.log(l)
+        inv = dt_(1.0) / l
+        g_mu[mi[i]] += inv
+        for k in range(K):
+            g_gamma[k] += (R[i, k] - gamma[k] * Q[i, k]) * inv
+    integ = _integral(ti, mi, np.float64(T), mu, alpha, gamma, g_mu, g_alpha, g_gamma)
+    return logsum - integ, g_mu, g_gamma, lam
+
+
+def loglik_and_grads_parallel(ti, mi, T, mu, alpha, gamma, dtype=np.float32, nblk=None):
+    """Same outputs as loglik_and_grads, computed with numba threads over blocks of source nodes."""
+    ti64 = np.ascontiguousarray(ti, dtype=np.float64)
+    mi64 = np.ascontiguousarray(mi, dtype=np.int64)
+    al = np.ascontiguousarray(alpha, dtype=dtype)
+    ga_ = np.ascontiguousarray(gamma, dtype=dtype)
+    mu_ = np.ascontiguousarray(mu, dtype=dtype)
+    nblk = nblk or nb.get_num_threads()
+    nblk = max(1, min(nblk, al.shape[1]))
+    pR, pQ = _par_pass1(ti64, mi64, al, ga_, nblk)
+    R, Q = pR.sum(0), pQ.sum(0)
+    lam_tmp = mu_[mi64] + (ga_[None, :] * R).sum(1)
+    g_alpha = _par_pass2(ti64, mi64, al, ga_, (1.0 / lam_tmp).astype(dtype), nblk)
+    L, g_mu, g_gamma, lam = _par_finish(ti64, mi64, float(T), mu_, al, ga_, R, Q, g_alpha)
+    return L, g_mu, g_alpha, g_gamma, lam
+
+
+# ---------------------------------------------------------------- O(N^2) torch version for validation
+def naive_loglik_torch(ti, mi, T, mu, alpha, gamma):
+    """Direct double sum, differentiable. All inputs torch tensors (use float64)."""
+    import torch
+    dt = ti[:, None] - ti[None, :]  # [N, N], i - j
+    mask = dt > 0
+    dtp = torch.where(mask, dt, torch.zeros_like(dt))
+    kern = gamma[:, None, None] * torch.exp(-gamma[:, None, None] * dtp[None]) * mask[None]  # [K, N, N]
+    a = alpha[:, mi][:, :, mi]  # [K, N(target=i), N(source=j)] = alpha[k, m_i, m_j]
+    lam = mu[mi] + (a * kern).sum((0, 2))
+    age = T - ti
+    integ = mu.sum() * T + (alpha.sum(1)[:, mi] * (-torch.expm1(-gamma[:, None] * age[None]))).sum()
+    return torch.log(lam).sum() - integ, lam
+```
+
+=== FILE falsify/hawkes_sim.py
+```python
+"""Fast exact simulation of a multivariate exponential Hawkes process (Ogata thinning with the recursive state),
+written in numba so that sequences of 1e7+ events can be generated in minutes. The output is the same kind of
+data as the authors' simulator: sorted times ti (float64) and nodes mi (int64) on [0, T].
+
+alpha[k, p, q] = influence of node q on node p through kernel k (gamma_k e^{-gamma_k t} integrates to one).
+"""
+import math
+
+import numba as nb
+import numpy as np
+
+
+@nb.njit(cache=True)
+def _simulate(mu, alpha, gamma, n_max, seed):
+    np.random.seed(seed)
+    K, M, _ = alpha.shape
+    ti = np.empty(n_max, dtype=np.float64)
+    mi = np.empty(n_max, dtype=np.int64)
+    R = np.zeros((K, M))  # R[k, p] = sum_j alpha[k, p, m_j] e^{-gamma_k (t - t_j)}, just after the last accepted event
+    t = 0.0
+    n = 0
+    mu_sum = mu.sum()
+    while n < n_max:
+        # upper bound: intensity only decays until the next event
+        lam_bar = mu_sum
+        for k in range(K):
+            for p in range(M):
+                lam_bar += gamma[k] * R[k, p]
+        w = -math.log(np.random.random()) / lam_bar
+        t_new = t + w
+        for k in range(K):
+            d = math.exp(-gamma[k] * w)
+            for p in range(M):
+                R[k, p] *= d
+        t = t_new
+        lam = np.empty(M)
+        tot = 0.0
+        for p in range(M):
+            v = mu[p]
+            for k in range(K):
+                v += gamma[k] * R[k, p]
+            lam[p] = v
+            tot += v
+        if np.random.random() * lam_bar <= tot:
+            u = np.random.random() * tot
+            acc = 0.0
+            m = M - 1
+            for p in range(M):
+                acc += lam[p]
+                if u <= acc:
+                    m = p
+                    break
+            ti[n] = t
+            mi[n] = m
+            n += 1
+            for k in range(K):
+                for p in range(M):
+                    R[k, p] += alpha[k, p, m]
+    return ti, mi
+
+
+def simulate(mu, alpha, gamma, n_events, seed=0):
+    ti, mi = _simulate(np.asarray(mu, np.float64), np.asarray(alpha, np.float64), np.asarray(gamma, np.float64),
+                       int(n_events), int(seed))
+    T = float(ti[-1])
+    return ti, mi, T
+
+
+def appendix_d_params(M=10, K=3, seed=0):
+    """Appendix D setting (M = 10, K = 3). The paper does not give the simulation parameters, so: gamma = (0.5, 1.5, 4),
+    mu = 0.1, alpha ~ U(0, 0.02) (branching ratio <= K*M*0.02 = 0.6 < 1, stable)."""
+    rng = np.random.default_rng(1000 + seed)
+    gamma = np.array([0.5, 1.5, 4.0][:K])
+    mu = np.full(M, 0.1)
+    alpha = rng.uniform(0.0, 0.02, (K, M, M))
+    return mu, alpha, gamma
+
+
+def hub_spoke_params(M=1000, K=3):
+    """Section 4.1 / Figure 2 setting as described in the paper: gamma = 1.5, one row of the interaction matrix set to
+    0.1 (here: node 0 is excited by every node), hub base rate 0.1. The paper does not state the other nodes' base rate;
+    0.01 is used. Timing does not depend on these values (every method does O(N*M*K) work per epoch)."""
+    gamma = np.array([1.5] * K)
+    mu = np.full(M, 0.01)
+    mu[0] = 0.1
+    alpha = np.zeros((K, M, M))
+    alpha[:, 0, :] = 0.1 / K
+    return mu, alpha, gamma
+```
+
+=== FILE falsify/hawkes_fast.py
+```python
+"""Fast compiled CPU baselines for the exponential Hawkes log-likelihood and its exact gradients (float32).
+
+Same model, outputs and conventions as hawkes_ref.py (alpha[k, p, q] = influence of source q on target p).
+hawkes_ref._seq decays two dense K x M state vectors at every event. Here the decay is applied lazily:
+per kernel k the source-indexed states are kept as  S = c * Shat,  U = c * ((t - a) * Shat + Vhat), where a is an
+anchor time and c = exp(-gamma_k (t - a)). An event of node q at time t_j adds 1/c(t_j) to Shat[q] and
+(a - t_j)/c(t_j) to Vhat[q], which is O(1). When c falls below `thr` (default e^-4), the state is folded back
+to c = 1 at the current time (O(M)). So per event and kernel the work is two length-M dot products
+(alpha[k, m_i, :] . Shat and . Vhat) and one length-M axpy for d L / d alpha, all contiguous and vectorizable.
+Folding at c >= e^-4 bounds the cancellation in U: the error of gamma*Q is at most a few float32 ulps of R,
+so d L / d gamma keeps float32 accuracy. State entries below 1e-30 are flushed to zero (float32 denormals
+are ~100x slower on x86); their contribution is below float32 resolution of any non-empty state (validated in test_hawkes_fast.py against the float64 reference).
+
+Functions:
+  fast_seq(ti, mi, T, mu, alpha, gamma)        1 thread
+  fast_par(ti, mi, T, mu, alpha, gamma)        numba threads over contiguous time chunks (exact chunk states)
+Both return (L, d L/d mu [M], d L/d alpha [K,M,M], d L/d gamma [K], lambda at events [N]).
+"""
+import math
+
+import numba as nb
+import numpy as np
+
+from hawkes_ref import _integral
+
+THR = math.exp(-4.0)
+TINY = np.float32(1e-30)  # contributions below this are < 1e-30 relative to an O(1) state; dropped
+
+
+@nb.njit(cache=True, fastmath=True)
+def _fast_seq(ti, mi, T, mu, alpha, gamma, thr):
+    N = ti.shape[0]
+    K, M, _ = alpha.shape
+    f32 = np.float32
+    Sh = np.zeros((K, M), dtype=np.float32)
+    Vh = np.zeros((K, M), dtype=np.float32)
+    anchor = np.zeros(K, dtype=np.float64)
+    if N > 0:
+        for k in range(K):
+            anchor[k] = ti[0]
+    g_mu = np.zeros(M, dtype=np.float32)
+    g_alpha = np.zeros((K, M, M), dtype=np.float32)
+    g_gamma = np.zeros(K, dtype=np.float32)
+    lam_out = np.empty(N, dtype=np.float32)
+    logsum = 0.0
+    R = np.zeros(K, dtype=np.float32)
+    Q = np.zeros(K, dtype=np.float32)
+    C = np.zeros(K, dtype=np.float32)
+    for i in range(N):
+        p = mi[i]
+        t = ti[i]
+        lam = f32(mu[p])
+        for k in range(K):
+            g = gamma[k]
+            el = t - anchor[k]
+            c = f32(math.exp(-np.float64(g) * el))
+            if c < thr:  # fold the lazy decay into the state at the current time
+                elf = f32(el)
+                for q in range(M):  # flush values below 1e-30 to zero: float32 denormals are very slow
+                    vv = c * (elf * Sh[k, q] + Vh[k, q])
+                    sv = c * Sh[k, q]
+                    Vh[k, q] = vv if abs(vv) > TINY else f32(0.0)
+                    Sh[k, q] = sv if sv > TINY else f32(0.0)
+                anchor[k] = t
+                el = 0.0
+                c = f32(1.0)
+            elf = f32(el)
+            a = alpha[k, p]
+            shk = Sh[k]
+            vhk = Vh[k]
+            s = f32(0.0)
+            v = f32(0.0)
+            for q in range(M):
+                s += a[q] * shk[q]
+                v += a[q] * vhk[q]
+            R[k] = c * s
+            Q[k] = c * (elf * s + v)
+            C[k] = c
+            lam += g * R[k]
+        lam_out[i] = lam
+        logsum += math.log(lam)
+        inv = f32(1.0) / lam
+        g_mu[p] += inv
+        for k in range(K):
+            g = gamma[k]
+            g_gamma[k] += (R[k] - g * Q[k]) * inv
+            w = g * C[k] * inv
+            ga = g_alpha[k, p]
+            shk = Sh[k]
+            for q in range(M):
+                ga[q] += w * shk[q]
+            # event i joins the history of kernel k (age 0 at time t)
+            ic = f32(1.0) / C[k]
+            Sh[k, p] += ic
+            Vh[k, p] += f32(anchor[k] - t) * ic
+    integ = _integral(ti, mi, np.float64(T), mu, alpha, gamma, g_mu, g_alpha, g_gamma)
+    return logsum - integ, g_mu, g_alpha, g_gamma, lam_out
+
+
+def fast_seq(ti, mi, T, mu, alpha, gamma, thr=THR):
+    return _fast_seq(np.ascontiguousarray(ti, np.float64), np.ascontiguousarray(mi, np.int64), float(T),
+                     np.ascontiguousarray(mu, np.float32), np.ascontiguousarray(alpha, np.float32),
+                     np.ascontiguousarray(gamma, np.float32), np.float32(thr))
+
+
+@nb.njit(cache=True, fastmath=True)
+def _chunk_states(ti, mi, M, gamma, i0, i1, thr):
+    K = gamma.shape[0]
+    f32 = np.float32
+    Sh = np.zeros((K, M), dtype=np.float32)
+    Vh = np.zeros((K, M), dtype=np.float32)
+    anchor = np.zeros(K, dtype=np.float64)
+    for k in range(K):
+        anchor[k] = ti[i0]
+    for i in range(i0, i1):
+        p = mi[i]
+        t = ti[i]
+        for k in range(K):
+            el = t - anchor[k]
+            c = f32(math.exp(-np.float64(gamma[k]) * el))
+            if c < thr:
+                elf = f32(el)
+                for q in range(M):
+                    vv = c * (elf * Sh[k, q] + Vh[k, q])
+                    sv = c * Sh[k, q]
+                    Vh[k, q] = vv if abs(vv) > TINY else f32(0.0)
+                    Sh[k, q] = sv if sv > TINY else f32(0.0)
+                anchor[k] = t
+                c = f32(1.0)
+            ic = f32(1.0) / c
+            Sh[k, p] += ic
+            Vh[k, p] += f32(anchor[k] - t) * ic
+    tl = ti[i1 - 1]
+    S = np.empty((K, M), dtype=np.float32)
+    U = np.empty((K, M), dtype=np.float32)
+    for k in range(K):
+        el = tl - anchor[k]
+        c = f32(math.exp(-np.float64(gamma[k]) * el))
+        elf = f32(el)
+        for q in range(M):
+            S[k, q] = c * Sh[k, q]
+            U[k, q] = c * (elf * Sh[k, q] + Vh[k, q])
+    return S, U
+
+
+@nb.njit(parallel=True, cache=True, fastmath=True)
+def _par_states(ti, mi, M, gamma, bounds, thr):
+    nc = bounds.shape[0] - 1
+    K = gamma.shape[0]
+    FS = np.zeros((nc, K, M), dtype=np.float32)
+    FU = np.zeros((nc, K, M), dtype=np.float32)
+    for c in nb.prange(nc):
+        S, U = _chunk_states(ti, mi, M, gamma, bounds[c], bounds[c + 1], thr)
+        FS[c] = S
+        FU[c] = U
+    return FS, FU
+
+
+@nb.njit(cache=True, fastmath=True)
+def _chunk_eval(ti, mi, mu, alpha, gamma, i0, i1, S0, U0, t0, thr, g_alpha, lam_out):
+    """Pass 2 for events [i0, i1), starting from the exact state (S0, U0) at time t0 (age form, includes all
+    events before i0). Accumulates d L / d alpha into the private g_alpha; returns (logsum, g_mu, g_gamma)."""
+    K, M, _ = alpha.shape
+    f32 = np.float32
+    Sh = S0.copy()
+    Vh = U0.copy()            # with anchor = t0 and c = 1:  U = Vhat
+    anchor = np.full(K, t0)
+    g_mu = np.zeros(M, dtype=np.float32)
+    g_gamma = np.zeros(K, dtype=np.float32)
+    logsum = 0.0
+    R = np.zeros(K, dtype=np.float32)
+    Q = np.zeros(K, dtype=np.float32)
+    C = np.zeros(K, dtype=np.float32)
+    for i in range(i0, i1):
+        p = mi[i]
+        t = ti[i]
+        lam = f32(mu[p])
+        for k in range(K):
+            g = gamma[k]
+            el = t - anchor[k]
+            c = f32(math.exp(-np.float64(g) * el))
+            if c < thr:
+                elf = f32(el)
+                for q in range(M):
+                    vv = c * (elf * Sh[k, q] + Vh[k, q])
+                    sv = c * Sh[k, q]
+                    Vh[k, q] = vv if abs(vv) > TINY else f32(0.0)
+                    Sh[k, q] = sv if sv > TINY else f32(0.0)
+                anchor[k] = t
+                el = 0.0
+                c = f32(1.0)
+            elf = f32(el)
+            a = alpha[k, p]
+            shk = Sh[k]
+            vhk = Vh[k]
+            s = f32(0.0)
+            v = f32(0.0)
+            for q in range(M):
+                s += a[q] * shk[q]
+                v += a[q] * vhk[q]
+            R[k] = c * s
+            Q[k] = c * (elf * s + v)
+            C[k] = c
+            lam += g * R[k]
+        lam_out[i] = lam
+        logsum += math.log(lam)
+        inv = f32(1.0) / lam
+        g_mu[p] += inv
+        for k in range(K):
+            g = gamma[k]
+            g_gamma[k] += (R[k] - g * Q[k]) * inv
+            w = g * C[k] * inv
+            ga = g_alpha[k, p]
+            shk = Sh[k]
+            for q in range(M):
+                ga[q] += w * shk[q]
+            ic = f32(1.0) / C[k]
+            Sh[k, p] += ic
+            Vh[k, p] += f32(anchor[k] - t) * ic
+    return logsum, g_mu, g_gamma
+
+
+@nb.njit(parallel=True, cache=True, fastmath=True)
+def _par_eval(ti, mi, mu, alpha, gamma, bounds, IS, IU, thr):
+    nc = bounds.shape[0] - 1
+    K, M, _ = alpha.shape
+    N = ti.shape[0]
+    GA = np.zeros((nc, K, M, M), dtype=np.float32)
+    GM = np.zeros((nc, M), dtype=np.float32)
+    GG = np.zeros((nc, K), dtype=np.float32)
+    LS = np.zeros(nc, dtype=np.float64)
+    lam = np.empty(N, dtype=np.float32)
+    for c in nb.prange(nc):
+        i0 = bounds[c]
+        t0 = ti[i0 - 1] if i0 > 0 else ti[0]
+        ls, gm, gg = _chunk_eval(ti, mi, mu, alpha, gamma, i0, bounds[c + 1], IS[c], IU[c], t0, thr, GA[c], lam)
+        LS[c] = ls
+        GM[c] = gm
+        GG[c] = gg
+    g_alpha = np.zeros((K, M, M), dtype=np.float32)
+    for k in nb.prange(K):
+        for c in range(nc):
+            g_alpha[k] += GA[c, k]
+    g_mu = np.zeros(M, dtype=np.float32)
+    g_gamma = np.zeros(K, dtype=np.float32)
+    logsum = 0.0
+    for c in range(nc):
+        g_mu += GM[c]
+        g_gamma += GG[c]
+        logsum += LS[c]
+    return logsum, g_mu, g_alpha, g_gamma, lam
+
+
+@nb.njit(cache=True)
+def _combine(ti, gamma, bounds, FS, FU):
+    """Exact initial state of every chunk: I[c] = state at ti[bounds[c]-1] including all earlier events."""
+    nc, K, M = FS.shape
+    IS = np.zeros((nc, K, M), dtype=np.float32)
+    IU = np.zeros((nc, K, M), dtype=np.float32)
+    for c in range(1, nc):
+        dt = ti[bounds[c] - 1] - ti[bounds[c - 1] - 1] if c > 1 else 0.0
+        for k in range(K):
+            d = np.float32(math.exp(-np.float64(gamma[k]) * dt))
+            dtf = np.float32(dt)
+            for q in range(M):
+                s_prev = IS[c - 1, k, q]
+                IU[c, k, q] = d * (IU[c - 1, k, q] + dtf * s_prev) + FU[c - 1, k, q]
+                IS[c, k, q] = d * s_prev + FS[c - 1, k, q]
+    return IS, IU
+
+
+def fast_par(ti, mi, T, mu, alpha, gamma, nchunks=None, thr=THR):
+    """Multicore: the events are split into contiguous time chunks, one per thread. Pass 1 computes each chunk's
+    final state from zero (O(1) per event); a short sequential combine gives every chunk its exact initial
+    state; pass 2 evaluates every chunk in parallel with full-length dot products and private gradients."""
+    ti = np.ascontiguousarray(ti, np.float64)
+    mi = np.ascontiguousarray(mi, np.int64)
+    al = np.ascontiguousarray(alpha, np.float32)
+    ga = np.ascontiguousarray(gamma, np.float32)
+    mu_ = np.ascontiguousarray(mu, np.float32)
+    N = ti.shape[0]
+    K, M, _ = al.shape
+    nc = max(1, min(nchunks or nb.get_num_threads(), N))
+    bounds = np.linspace(0, N, nc + 1).astype(np.int64)
+    FS, FU = _par_states(ti, mi, M, ga, bounds, np.float32(thr))
+    IS, IU = _combine(ti, ga, bounds, FS, FU)
+    logsum, g_mu, g_alpha, g_gamma, lam = _par_eval(ti, mi, mu_, al, ga, bounds, IS, IU, np.float32(thr))
+    integ = _integral(ti, mi, float(T), mu_, al, ga, g_mu, g_alpha, g_gamma)
+    return logsum - integ, g_mu, g_alpha, g_gamma, lam
+```
+
+=== FILE falsify/test_hawkes_fast.py
+```python
+"""Validate hawkes_fast (float32, lazy decay) against the float64 reference hawkes_ref (dense, age form), and time it.
+Run: python falsify/test_hawkes_fast.py"""
+import sys
+import time
+
+import numpy as np
+
+import hawkes_fast as F
+import hawkes_ref as R
+import hawkes_sim as S
+
+
+def rel(a, b):
+    a, b = np.asarray(a, float).ravel(), np.asarray(b, float).ravel()
+    return float(np.max(np.abs(a - b) / (np.abs(b) + 1e-12))), float(np.linalg.norm(a - b) / np.linalg.norm(b))
+
+
+ok = True
+for (M, K, N, seed, shift) in [(10, 3, 20000, 0, 0.0), (50, 3, 50000, 1, 0.0), (10, 3, 20000, 2, 1e5), (200, 3, 30000, 3, 0.0)]:
+    mu, al, ga = S.appendix_d_params(M, K, seed)
+    ti, mi, T = S.simulate(mu, al, ga, N, seed)
+    ti, T = ti + shift, T + shift
+    ti32 = ti.astype(np.float32).astype(np.float64)
+    T32 = float(np.float32(T))
+    rng = np.random.default_rng(seed)
+    al0 = (0.01 + 0.09 * rng.random((K, M, M)))
+    ref = R.loglik_and_grads(ti32, mi, T32, mu, al0, ga, np.float64)
+    d32 = R.loglik_and_grads(ti32, mi, T32, mu, al0, ga, np.float32)
+    for name, f in [("fast_seq", lambda: F.fast_seq(ti32, mi, T32, mu, al0, ga)),
+                    ("fast_par", lambda: F.fast_par(ti32, mi, T32, mu, al0, ga, nchunks=7))]:
+        out = f()
+        e = dict(L=abs(out[0] - ref[0]) / abs(ref[0]), mu=rel(out[1], ref[1]), alpha=rel(out[2], ref[2]),
+                 gamma=rel(out[3], ref[3]), lam=rel(out[4], ref[4]))
+        e32 = dict(mu=rel(d32[1], ref[1]), alpha=rel(d32[2], ref[2]), gamma=rel(d32[3], ref[3]))
+        print(f"M={M} N={N} shift={shift:g} {name}: L {e['L']:.1e} | lam max {e['lam'][0]:.1e} | "
+              f"grad norm-rel mu {e['mu'][1]:.1e} alpha {e['alpha'][1]:.1e} gamma {e['gamma'][1]:.1e} | "
+              f"gamma max-rel {e['gamma'][0]:.1e} (dense float32 recurrence: {e32['gamma'][0]:.1e}; alpha norm {e32['alpha'][1]:.1e})")
+        if not (e['L'] < 1e-5 and e['lam'][0] < 1e-4 and e['alpha'][1] < 1e-4 and e['mu'][1] < 1e-4
+                and e['gamma'][0] < max(1e-4, 10 * e32['gamma'][0])):
+            ok = False
+
+if "--time" in sys.argv:
+    import numba as nb
+    M, K = 1000, 3
+    mu, al, ga = S.hub_spoke_params(M, K)
+    for N in [131072, 262144]:
+        ti, mi, T = S.simulate(mu, al, ga, N, 0)
+        al0 = 0.01 + 0.09 * np.random.default_rng(0).random((K, M, M))
+        for name, f in [("fast_seq 1 thread", lambda: F.fast_seq(ti, mi, T, mu, al0, ga)),
+                        (f"fast_par {nb.get_num_threads()} threads", lambda: F.fast_par(ti, mi, T, mu, al0, ga)),
+                        ("old dense _seq 1 thread", lambda: R.loglik_and_grads(ti, mi, T, mu, al0, ga, np.float32))]:
+            f()
+            ts = []
+            for _ in range(3):
+                t0 = time.perf_counter(); f(); ts.append(time.perf_counter() - t0)
+            print(f"N={N} M={M} K={K} {name}: {min(ts):.3f} s (min of 3)", flush=True)
+
+print("ALL CHECKS PASSED" if ok else "CHECK FAILED")
+sys.exit(0 if ok else 1)
+```
+
+=== FILE falsify/hawkes_paper_bench.py
+```python
+"""Hawkes (arXiv 2604.01342): tests of the PAPER-TIME code, HawkesTorch commit ae72972 (branch old/paper-version),
+whose API differs from later commits (models.HawkesFullRank, config.HawkesFitConfig / HawkesRuntimeConfig).
+
+Modes (each writes JSON into --out and prints everything it measures):
+  probe     versions, signatures, alpha index convention of this commit.
+  accuracy  Appendix D style: M = 10, K = 3, 5 seeds, N in --ns, 10 epochs of the library's Adam fit. At every epoch
+            the library's manual gradients (prefix scan) are compared with (a) my float64 recurrence (hawkes_ref),
+            (b) my float32 recurrence at the same iterate (control), (c) the library's own sequential implementation
+            (intensity_implementation="sequential", N <= --seq_max), (d) the library's autograd mode
+            (use_autograd_gradients=True). Metrics: per-element max-relative error (Appendix D) and vector-norm
+            relative error. Two data settings:
+              appd     my simulator (hawkes_sim.appendix_d_params), my initial point (as run 2), plus a +1e5 time shift;
+              authors  the authors' own examples/simulate_data.py setting (hub S = 0.1, I = 0.9, K_sim = 1, gamma 1.5,
+                       simulated with the library's own simulate(), until_time = 1e5) and the authors' examples/
+                       fit_model.py initial point (gamma 0.1 x 3, init_scale 0.01, lr 0.1).
+  timing    Figure 2 style, M = 1000, K = 3, hub-and-spoke data (as run 2). GPU: the library's fit-loop epoch
+            (nll + L1 hinge penalty + backward + Adam step) with manual gradients (blelloch, hillis-steele) and with
+            its autograd mode. CPU on the same host: my compiled float32 recurrence (hawkes_fast; 1 thread and all
+            threads) including the same L1 penalty gradient and an Adam step in numpy; and the library's own
+            sequential implementation on the CPU (the paper's CPU baseline), 1 thread and all threads, at small N.
+  cpu       only the CPU arms of `timing` (for a CPU-only VM).
+  memory    the library's own fit() at N in --ns (e.g. 2^24, 2^25), batch 2^19, 3 steps, M = 1000, K = 3, each N in a
+            fresh subprocess, with the CUDA allocator capped at --mem_cap_gib (80 = the paper's A100 80GB).
+"""
+import argparse
+import inspect
+import json
+import math
+import os
+import platform
+import statistics
+import subprocess
+import sys
+import time
+import traceback
+
+import numpy as np
+import torch
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import hawkes_fast  # noqa: E402
+import hawkes_ref  # noqa: E402
+import hawkes_sim  # noqa: E402
+
+p = argparse.ArgumentParser()
+p.add_argument("--mode", required=True, choices=["probe", "accuracy", "timing", "cpu", "memory", "memory_one"])
+p.add_argument("--out", required=True)
+p.add_argument("--ns", default="")
+p.add_argument("--seeds", default="0,1,2,3,4")
+p.add_argument("--epochs", type=int, default=10)
+p.add_argument("--data", default="appd,authors")
+p.add_argument("--seq_max", type=int, default=10000)
+p.add_argument("--batch", type=int, default=2 ** 19)
+p.add_argument("--timing_epochs", type=int, default=25)
+p.add_argument("--cpu_epochs", type=int, default=10)
+p.add_argument("--authors_cpu_ns", default="4096,8192,16384")
+p.add_argument("--mem_cap_gib", type=float, default=80.0)
+p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+p.add_argument("--cache", default="sim_cache")
+args = p.parse_args()
+os.makedirs(args.out, exist_ok=True)
+
+from hawkes import models  # noqa: E402
+from hawkes.utils import config, utils  # noqa: E402
+
+dev = torch.device(args.device)
+ns = [int(v) for v in args.ns.split(",") if v]
+env = dict(torch=torch.__version__, cuda=torch.version.cuda, python=platform.python_version(),
+           gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None, device=str(dev),
+           torch_threads=torch.get_num_threads(), numba_threads=hawkes_ref.nb.get_num_threads(), cpus=os.cpu_count())
+print("ENV", json.dumps(env), flush=True)
+
+
+def save(name, obj):
+    with open(os.path.join(args.out, f"{args.mode}_{name}.json"), "w") as f:
+        json.dump(obj, f, indent=1, default=float)
+
+
+def sync():
+    if dev.type == "cuda":
+        torch.cuda.synchronize()
+
+
+def make_model(M, K, gamma0, mu0, alpha0_lib, rc=None, device=None):
+    device = device or dev
+    m = models.HawkesFullRank(M, gamma=torch.tensor(np.asarray(gamma0), dtype=torch.float32, device=device),
+                              gamma_param=True, runtime_config=rc or config.HawkesRuntimeConfig()).to(device)
+    with torch.no_grad():
+        m.mu = torch.tensor(np.asarray(mu0), dtype=torch.float32, device=device)
+        m.alpha = torch.tensor(np.asarray(alpha0_lib), dtype=torch.float32, device=device)
+    return m
+
+
+def copy_params(src, dst):
+    with torch.no_grad():
+        for (n1, p1), (n2, p2) in zip(src.named_parameters(), dst.named_parameters()):
+            assert n1 == n2
+            p2.copy_(p1.to(p2.device))
+
+
+def seq_of(ti, mi, T, M, device=None):
+    device = device or dev
+    return utils.EventSequence(ti=torch.tensor(ti, dtype=torch.float32, device=device),
+                               mi=torch.tensor(mi, dtype=torch.long, device=device), T=float(T), M=M)
+
+
+def constrained(model):
+    return (model.mu.detach().double().cpu().numpy(), model.alpha.detach().double().cpu().numpy(),
+            model.gamma.detach().double().cpu().numpy())
+
+
+def grads_constrained(model):
+    """d(-L/N)/d theta for theta = mu, alpha (library convention), gamma, from raw-parameter grads (softplus)."""
+    out = {}
+    for name, prm in model.named_parameters():
+        if prm.grad is not None:
+            out[name] = (prm.grad.detach().double() / torch.sigmoid(prm.detach().double())).cpu().numpy()
+    return out["_inv_mu"], out["_inv_alpha"], out.get("_inv_gamma")
+
+
+def maxrel(x, ref):
+    x, ref = np.asarray(x, np.float64), np.asarray(ref, np.float64)
+    return float(np.max(np.abs(x - ref) / (np.abs(ref) + 1e-12)))
+
+
+def normrel(x, ref):
+    x, ref = np.asarray(x, np.float64).ravel(), np.asarray(ref, np.float64).ravel()
+    return float(np.linalg.norm(x - ref) / (np.linalg.norm(ref) + 1e-300))
+
+
+# ------------------------------------------------------------------------------------------------------------- probe
+CONV = {}
+
+
+def probe():
+    import hawkes
+    info = dict(env=env, hawkes_file=hawkes.__file__)
+    for meth in ["__init__", "nll", "fit", "intensity_at_events", "simulate"]:
+        f = getattr(models.HawkesFullRank, meth, None)
+        info[f"HawkesFullRank.{meth}"] = str(inspect.signature(f)) if f else None
+    info["HawkesRuntimeConfig"] = list(config.HawkesRuntimeConfig.__dataclass_fields__)
+    info["HawkesFitConfig"] = list(config.HawkesFitConfig.__dataclass_fields__)
+    M, K, N = 6, 3, 400
+    mu, alpha, gamma = hawkes_sim.appendix_d_params(M, K, 0)
+    alpha = alpha * 5
+    ti, mi, T = hawkes_sim.simulate(mu, alpha, gamma, N, 0)
+    model = make_model(M, K, gamma, mu, alpha)
+    L_lib = -float(model.nll(seq_of(ti, mi, T, M))) * N
+    L_same = hawkes_ref.loglik_and_grads(ti, mi, T, mu, alpha, gamma)[0]
+    L_tr = hawkes_ref.loglik_and_grads(ti, mi, T, mu, alpha.transpose(0, 2, 1), gamma)[0]
+    info["convention_check"] = dict(L_lib=L_lib, L_ref_same_index=L_same, L_ref_transposed=L_tr)
+    info["alpha_convention"] = "same" if abs(L_lib - L_same) < abs(L_lib - L_tr) else "transposed"
+    CONV["c"] = info["alpha_convention"]
+    info["param_names"] = {k: list(v.shape) for k, v in model.named_parameters()}
+    print(json.dumps(info, indent=1), flush=True)
+    save("info", info)
+    return info
+
+
+def to_ref_fn():
+    if "c" not in CONV:
+        probe()
+    return (lambda a: a) if CONV["c"] == "same" else (lambda a: a.transpose(0, 2, 1))
+
+
+# ---------------------------------------------------------------------------------------------------------- accuracy
+def authors_data(N, seed):
+    """The authors' examples/simulate_data.py setting, simulated with the library's own simulate() (on the CPU)."""
+    f = os.path.join(args.cache, f"authors_N{N}_s{seed}.npz")
+    if os.path.exists(f):
+        z = np.load(f)
+        return z["ti"], z["mi"], float(z["T"])
+    M, S_, I_ = 10, 0.1, 0.9
+    torch.manual_seed(seed)
+    sim = models.HawkesFullRank(M, gamma=torch.tensor([1.5]), init_scale=0.1)
+    with torch.no_grad():
+        sim.mu = torch.tensor([S_] + [0.0] * (M - 1))
+        a = [[0.0] * M for _ in range(M)]
+        a[0] = [I_] * M
+        sim.alpha = torch.tensor(a).unsqueeze(0)
+    t0 = time.time()
+    seq = sim.simulate(until_time=1e5, max_events=N)
+    ti, mi, T = seq.ti.double().numpy(), seq.mi.numpy(), float(seq.T if seq.T is not None else seq.ti.max())
+    print(f"  authors' simulate(): N={len(ti)} T={T:.4g} last event {ti[-1]:.4g} in {time.time() - t0:.0f}s", flush=True)
+    os.makedirs(args.cache, exist_ok=True)
+    np.savez(f, ti=ti, mi=mi, T=T)
+    return ti, mi, T
+
+
+def lib_grads(model, seq, batch):
+    model.zero_grad()
+    nll = model.nll(seq, batch_size=batch)
+    nll.backward()
+    g = grads_constrained(model)
+    return float(nll.detach()), g
+
+
+def accuracy():
+    to_ref = to_ref_fn()
+    K = 3
+    rows = []
+    for kind in args.data.split(","):
+        M = 10
+        for N in ns:
+            for seed in [int(s) for s in args.seeds.split(",")]:
+                if kind == "appd":
+                    ti, mi, T = hawkes_sim.simulate(*hawkes_sim.appendix_d_params(M, K, seed), N, seed)
+                    shifts = [0.0, 1e5]
+                    rng = np.random.default_rng(seed)
+                    gamma0, mu0, alpha0 = np.array([1.0, 2.0, 3.0]), np.full(M, 0.05), 0.01 + 0.09 * rng.random((K, M, M))
+                else:
+                    ti, mi, T = authors_data(N, seed)
+                    shifts = [0.0]
+                    gamma0, mu0, alpha0 = np.full(K, 0.1), np.full(M, 0.01), np.full((K, M, M), 0.01)
+                Nn = len(ti)
+                for shift in shifts:
+                    tis, Ts = ti + shift, T + shift
+                    model = make_model(M, K, gamma0, mu0, alpha0)
+                    opt = torch.optim.Adam(model.parameters(), lr=0.1)
+                    seq = seq_of(tis, mi, Ts, M)
+                    ti32 = seq.ti.double().cpu().numpy()
+                    T32 = float(np.float32(Ts))
+                    do_seq = Nn <= args.seq_max
+                    m_seq = make_model(M, K, gamma0, mu0, alpha0, config.HawkesRuntimeConfig(
+                        intensity_implementation="sequential")) if do_seq else None
+                    m_ag = make_model(M, K, gamma0, mu0, alpha0, config.HawkesRuntimeConfig(use_autograd_gradients=True))
+                    worst = {}
+                    for ep in range(args.epochs):
+                        nll_lib, (gm_l, ga_l, gg_l) = lib_grads(model, seq, min(args.batch, Nn))
+                        mu_c, al_c, gam_c = constrained(model)
+                        L, gm, ga, gg, _ = hawkes_ref.loglik_and_grads(ti32, mi, T32, mu_c, to_ref(al_c), gam_c)
+                        _, cm, ca, cg, _ = hawkes_ref.loglik_and_grads(ti32, mi, T32, mu_c, to_ref(al_c), gam_c, np.float32)
+                        sc = -Nn
+                        r = dict(data=kind, N=Nn, seed=seed, shift=shift, epoch=ep, T=Ts,
+                                 loglik=maxrel(-nll_lib * Nn, L),
+                                 mu=maxrel(gm_l * sc, gm), alpha=maxrel(to_ref(ga_l * sc), ga), gamma=maxrel(gg_l * sc, gg),
+                                 mu_norm=normrel(gm_l * sc, gm), alpha_norm=normrel(to_ref(ga_l * sc), ga),
+                                 gamma_norm=normrel(gg_l * sc, gg),
+                                 mu_ctrl=maxrel(cm, gm), alpha_ctrl=maxrel(ca, ga), gamma_ctrl=maxrel(cg, gg),
+                                 alpha_ctrl_norm=normrel(ca, ga), gamma_ctrl_norm=normrel(cg, gg),
+                                 gamma_lib=(gg_l * sc).tolist(), gamma_ref=gg.tolist())
+                        for tag, mm in [("autograd", m_ag), ("authors_seq", m_seq)]:
+                            if mm is None:
+                                continue
+                            try:
+                                copy_params(model, mm)
+                                nll_o, (gm_o, ga_o, gg_o) = lib_grads(mm, seq, None)
+                                r.update({f"{tag}_loglik": maxrel(-nll_o * Nn, L),
+                                          f"{tag}_alpha_norm": normrel(to_ref(ga_o * sc), ga),
+                                          f"{tag}_mu_norm": normrel(gm_o * sc, gm),
+                                          f"{tag}_gamma": maxrel(gg_o * sc, gg),
+                                          f"{tag}_gamma_vs_lib": maxrel(gg_l, gg_o)})
+                            except Exception as e:  # noqa: BLE001
+                                r[f"{tag}_error"] = repr(e)[:200]
+                        rows.append(r)
+                        for k, v in r.items():
+                            if isinstance(v, float) and k not in ("T", "shift"):
+                                worst[k] = max(worst.get(k, 0.0), v)
+                        opt.step()  # uses the library gradients computed by lib_grads above
+                    print(f"[{kind}] N={Nn} seed={seed} shift={shift:g} T={Ts:.4g}: worst over {args.epochs} epochs  " +
+                          "  ".join(f"{k}={v:.2e}" for k, v in worst.items() if k != "epoch"), flush=True)
+                    save("rows", rows)
+                    del model, m_seq, m_ag, seq
+                    torch.cuda.empty_cache() if dev.type == "cuda" else None
+    summ = {}
+    for r in rows:
+        key = f"{r['data']} N={r['N']} shift={r['shift']:g}"
+        s = summ.setdefault(key, {})
+        for k, v in r.items():
+            if isinstance(v, float) and k not in ("T", "shift"):
+                s[k] = max(s.get(k, 0.0), v)
+    print("SUMMARY worst over seeds x epochs (Appendix D bounds: intensity 1e-5, gradients 1e-4)")
+    for k, v in summ.items():
+        print(f"  {k:28s} " + "  ".join(f"{a}={b:.2e}" for a, b in v.items() if a != "epoch"), flush=True)
+    save("summary", summ)
+
+
+# ------------------------------------------------------------------------------------------------------------ timing
+def hub_data(N):
+    os.makedirs(args.cache, exist_ok=True)
+    f = os.path.join(args.cache, f"hub_M1000_K3_N{N}_s0.npz")
+    if os.path.exists(f):
+        z = np.load(f)
+        return z["ti"], z["mi"], float(z["T"])
+    mu, alpha, gamma = hawkes_sim.hub_spoke_params(1000, 3)
+    ti, mi, T = hawkes_sim.simulate(mu, alpha, gamma, N, 0)
+    np.savez(f, ti=ti, mi=mi, T=T)
+    return ti, mi, T
+
+
+def init_point(M, K):
+    rng = np.random.default_rng(0)
+    return np.full(M, 0.05), 0.01 + 0.09 * rng.random((K, M, M)), np.array([0.5, 1.5, 4.0])
+
+
+def time_library_epochs(seq, M, K, rc, epochs, batch, l1=0.01, hinge=0.05):
+    mu0, alpha0, gamma0 = init_point(M, K)
+    to_ref = to_ref_fn()
+    model = make_model(M, K, gamma0, mu0, to_ref(alpha0), rc)  # to_ref is its own inverse (transpose)
+    opt = torch.optim.Adam(model.parameters(), lr=0.1)
+    off = ~torch.eye(M, dtype=torch.bool, device=dev)[None]
+    if dev.type == "cuda":
+        torch.cuda.reset_peak_memory_stats()
+    ts = []
+    for _ in range(epochs):
+        sync()
+        t0 = time.perf_counter()
+        opt.zero_grad()
+        nll = model.nll(seq, batch_size=batch)
+        a = model.alpha
+        loss = nll + l1 * torch.where((a < hinge) & off, a, 0).sum()   # the fit() loop's L1 hinge penalty
+        loss.backward()
+        opt.step()
+        sync()
+        ts.append(time.perf_counter() - t0)
+    peak = torch.cuda.max_memory_allocated() / 2 ** 30 if dev.type == "cuda" else None
+    return ts, peak
+
+
+class NumpyAdam:
+    def __init__(self, shapes, lr=0.1):
+        self.m = [np.zeros(s, np.float32) for s in shapes]
+        self.v = [np.zeros(s, np.float32) for s in shapes]
+        self.t, self.lr = 0, lr
+
+    def step(self, params, grads):
+        self.t += 1
+        b1, b2 = 0.9, 0.999
+        for x, g, m, v in zip(params, grads, self.m, self.v):
+            m *= b1
+            m += (1 - b1) * g
+            v *= b2
+            v += (1 - b2) * g * g
+            x -= self.lr * (m / (1 - b1 ** self.t)) / (np.sqrt(v / (1 - b2 ** self.t)) + 1e-8)
+
+
+def time_cpu_fast(fn, ti, mi, T, M, K, epochs, l1=0.01, hinge=0.05):
+    """One CPU epoch = NLL + all gradients (my compiled recurrence) + L1 hinge penalty gradient + Adam step."""
+    mu, alpha, gamma = (x.astype(np.float32) for x in init_point(M, K))
+    opt = NumpyAdam([mu.shape, alpha.shape, gamma.shape])
+    off = ~np.eye(M, dtype=bool)[None]
+    fn(ti[:2000], mi[:2000], ti[1999], mu, alpha, gamma)   # compile
+    ts = []
+    for _ in range(epochs):
+        t0 = time.perf_counter()
+        L, gm, ga, gg, _ = fn(ti, mi, T, mu, alpha, gamma)
+        n = len(ti)
+        g_mu, g_al, g_ga = -gm / n, -ga / n, -gg / n
+        g_al = g_al + l1 * ((alpha < hinge) & off)
+        opt.step([mu, alpha, gamma], [g_mu.astype(np.float32), g_al.astype(np.float32), g_ga.astype(np.float32)])
+        np.maximum(mu, 1e-6, out=mu)
+        np.maximum(alpha, 0.0, out=alpha)
+        np.maximum(gamma, 1e-3, out=gamma)
+        ts.append(time.perf_counter() - t0)
+    return ts
+
+
+def time_authors_cpu(ti, mi, T, M, K, threads, epochs=1):
+    """The library's own sequential implementation (the paper's CPU baseline), on the CPU, fit-loop epoch."""
+    torch.set_num_threads(threads)
+    mu0, alpha0, gamma0 = init_point(M, K)
+    to_ref = to_ref_fn()
+    model = make_model(M, K, gamma0, mu0, to_ref(alpha0),
+                       config.HawkesRuntimeConfig(intensity_implementation="sequential"), device=torch.device("cpu"))
+    opt = torch.optim.Adam(model.parameters(), lr=0.1)
+    seq = seq_of(ti, mi, T, M, device=torch.device("cpu"))
+    ts = []
+    for _ in range(epochs):
+        t0 = time.perf_counter()
+        opt.zero_grad()
+        model.nll(seq).backward()
+        opt.step()
+        ts.append(time.perf_counter() - t0)
+    return ts
+
+
+def cpu_arms(N, ti, mi, T, rows, tag_host):
+    M, K = 1000, 3
+    for name, fn in [("my_cpu_float32_1thread", lambda *a: _threads(1, hawkes_fast.fast_seq, *a)),
+                     ("my_cpu_float32_allthreads", hawkes_fast.fast_par)]:
+        try:
+            ts = time_cpu_fast(fn, ti, mi, T, M, K, args.cpu_epochs)
+            body = ts[1:]
+            print(f"  {name:32s} median {statistics.median(body):.4f} s/epoch over {len(body)} (min {min(body):.4f}, "
+                  f"max {max(body):.4f}) threads={hawkes_ref.nb.get_num_threads() if 'all' in name else 1}", flush=True)
+            rows.append(dict(host=tag_host, N=N, M=M, K=K, arm=name, median_s=statistics.median(body), min_s=min(body),
+                             max_s=max(body), all_s=ts, threads=hawkes_ref.nb.get_num_threads() if "all" in name else 1))
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            rows.append(dict(host=tag_host, N=N, arm=name, error=repr(e)))
+
+
+def _threads(n, fn, *a):
+    old = hawkes_ref.nb.get_num_threads()
+    hawkes_ref.nb.set_num_threads(n)
+    try:
+        return fn(*a)
+    finally:
+        hawkes_ref.nb.set_num_threads(old)
+
+
+def authors_cpu_arms(rows, tag_host):
+    M, K = 1000, 3
+    for N in [int(v) for v in args.authors_cpu_ns.split(",") if v]:
+        ti, mi, T = hub_data(N)
+        for threads in sorted({1, os.cpu_count()}):
+            try:
+                ts = time_authors_cpu(ti, mi, T, M, K, threads)
+                print(f"  authors_sequential_cpu N={N} threads={threads}: {ts[0]:.2f} s/epoch", flush=True)
+                rows.append(dict(host=tag_host, N=N, M=M, K=K, arm=f"authors_sequential_cpu_{threads}threads",
+                                 median_s=statistics.median(ts), all_s=ts, threads=threads))
+            except Exception as e:  # noqa: BLE001
+                traceback.print_exc()
+                rows.append(dict(host=tag_host, N=N, arm="authors_sequential_cpu", error=repr(e)))
+            save("rows", rows)
+    torch.set_num_threads(os.cpu_count())
+
+
+def timing():
+    rows = []
+    M, K = 1000, 3
+    E = args.timing_epochs
+    for N in ns:
+        ti, mi, T = hub_data(N)
+        print(f"\n== N={N} M={M} K={K} T={T:.1f}", flush=True)
+        if args.mode == "timing":
+            seq = seq_of(ti, mi, T, M)
+            for name, rc in [("lib_manual_gpu_blelloch", config.HawkesRuntimeConfig(prefix_scan_implementation="blelloch")),
+                             ("lib_manual_gpu_hillis_steele",
+                              config.HawkesRuntimeConfig(prefix_scan_implementation="hillis-steele")),
+                             ("lib_autograd_gpu", config.HawkesRuntimeConfig(use_autograd_gradients=True))]:
+                try:
+                    ts, peak = time_library_epochs(seq, M, K, rc, E, min(args.batch, N))
+                    body = ts[5:]
+                    print(f"  {name:32s} median {statistics.median(body):.4f} s/epoch over {len(body)} (min "
+                          f"{min(body):.4f}, max {max(body):.4f}), peak GPU {peak:.2f} GiB", flush=True)
+                    rows.append(dict(host="gpu_vm", N=N, M=M, K=K, arm=name, median_s=statistics.median(body),
+                                     min_s=min(body), max_s=max(body), all_s=ts, peak_gib=peak))
+                except Exception as e:  # noqa: BLE001
+                    traceback.print_exc()
+                    torch.cuda.empty_cache()
+                    rows.append(dict(host="gpu_vm", N=N, arm=name, error=repr(e)))
+                save("rows", rows)
+            del seq
+            torch.cuda.empty_cache() if dev.type == "cuda" else None
+        cpu_arms(N, ti, mi, T, rows, "gpu_vm" if args.mode == "timing" else "cpu_vm")
+        save("rows", rows)
+    authors_cpu_arms(rows, "gpu_vm" if args.mode == "timing" else "cpu_vm")
+    save("rows", rows)
+    print("SUMMARY (median s/epoch)")
+    for r in rows:
+        if "median_s" in r:
+            print(f"  {r['host']} N={r['N']} {r['arm']:36s} {r['median_s']:.4f}", flush=True)
+
+
+# ------------------------------------------------------------------------------------------------------------ memory
+def memory_one():
+    """One N, fresh process: the library's own fit(), batch 2^19, 3 steps, allocator capped at --mem_cap_gib."""
+    N = ns[0]
+    M, K = 1000, 3
+    total = torch.cuda.get_device_properties(0).total_memory
+    cap = min(1.0, args.mem_cap_gib * 2 ** 30 / total)
+    torch.cuda.set_per_process_memory_fraction(cap)
+    ti, mi, T = hub_data(N)
+    seq = seq_of(ti, mi, T, M)
+    mu0, alpha0, gamma0 = init_point(M, K)
+    to_ref = to_ref_fn()
+    model = make_model(M, K, gamma0, mu0, to_ref(alpha0))
+    base = torch.cuda.memory_allocated() / 2 ** 30
+    r = dict(N=N, M=M, K=K, batch=args.batch, cap_fraction=cap, cap_gib=cap * total / 2 ** 30,
+             allocated_before_fit_gib=base)
+    try:
+        out = model.fit(seq, config.HawkesFitConfig(num_steps=3, batch_size=args.batch, monitor_interval=10 ** 9,
+                                                    learning_rate=0.1, l1_penalty=0.01, l1_hinge=0.05, nuc_penalty=0))
+        r.update(ok=True, epoch_s=out["epoch_times"], peak_gib=out["peak_mem_gpu"] / 2 ** 30, losses=out["losses"])
+    except Exception as e:  # noqa: BLE001
+        traceback.print_exc()
+        r.update(ok=False, error=repr(e)[:600], peak_gib=torch.cuda.max_memory_allocated() / 2 ** 30)
+    print("MEMORY_ROW", json.dumps(r, default=float), flush=True)
+    with open(os.path.join(args.out, f"memory_N{N}.json"), "w") as f:
+        json.dump(r, f, indent=1, default=float)
+
+
+def memory():
+    for N in ns:
+        cmd = [sys.executable, os.path.abspath(__file__), "--mode", "memory_one", "--out", args.out, "--ns", str(N),
+               "--batch", str(args.batch), "--mem_cap_gib", str(args.mem_cap_gib), "--cache", args.cache]
+        print("+", " ".join(cmd), flush=True)
+        subprocess.run(cmd, check=False)
+
+
+dict(probe=probe, accuracy=accuracy, timing=timing, cpu=timing, memory=memory, memory_one=memory_one)[args.mode]()
+print("DONE", args.mode, flush=True)
+```
