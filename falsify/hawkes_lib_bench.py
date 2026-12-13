@@ -122,6 +122,12 @@ def maxrel(x, ref):
     return float(np.max(np.abs(x - ref) / (np.abs(ref) + 1e-12)))
 
 
+def normrel(x, ref):
+    """Vector-norm relative error ||x - ref|| / ||ref|| (insensitive to single near-zero entries)."""
+    x, ref = np.asarray(x, np.float64).ravel(), np.asarray(ref, np.float64).ravel()
+    return float(np.linalg.norm(x - ref) / (np.linalg.norm(ref) + 1e-300))
+
+
 def sim_cached(kind, M, K, N, seed):
     os.makedirs(args.cache, exist_ok=True)
     f = os.path.join(args.cache, f"{kind}_M{M}_K{K}_N{N}_s{seed}.npz")
@@ -232,6 +238,13 @@ def accuracy():
                     ex = dict(intensity_e2e=e_int_x, loglik_e2e=maxrel(-float(nll.detach()) * N, Lx),
                               mu_e2e=maxrel(g_mu * scale, gmx), alpha_e2e=maxrel(to_ref(g_al * scale), gax),
                               gamma_e2e=maxrel(g_ga * scale, ggx))
+                    # same metrics for MY float32 recurrence at the SAME parameter iterate (control), and the
+                    # vector-norm relative error of the library's gradients
+                    _, cm, ca, cg, _ = hawkes_ref.loglik_and_grads(ti32, mi, T32, mu_c, to_ref(alpha_lib_c), gamma_c, np.float32)
+                    ex.update(mu_ctrl=maxrel(cm, gm), alpha_ctrl=maxrel(ca, ga), gamma_ctrl=maxrel(cg, gg),
+                              mu_norm=normrel(g_mu * scale, gm), alpha_norm=normrel(to_ref(g_al * scale), ga),
+                              gamma_norm=normrel(g_ga * scale, gg),
+                              mu_ctrl_norm=normrel(cm, gm), alpha_ctrl_norm=normrel(ca, ga), gamma_ctrl_norm=normrel(cg, gg))
                     for k, v in e.items():
                         worst[k] = max(worst[k], v)
                     for k, v in ex.items():
@@ -247,7 +260,7 @@ def accuracy():
     for r in rows:
         key = f"N={r['N']} shift={r['shift']:g}"
         s = summ.setdefault(key, {k: 0.0 for k in ["intensity", "loglik", "mu", "alpha", "gamma", "intensity_e2e",
-                                                    "loglik_e2e", "mu_e2e", "alpha_e2e", "gamma_e2e"]})
+                                                    "loglik_e2e", "mu_e2e", "alpha_e2e", "gamma_e2e"] + [k for k in r if k.endswith(("_ctrl", "_norm"))]})
         for k in s:
             s[k] = max(s[k], r[k])
     print("SUMMARY worst max-rel error over seeds x epochs (bounds: intensity 1e-5, gradients 1e-4).")
