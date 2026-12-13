@@ -1,0 +1,13 @@
+Obtaining file:///opt/src_858dc43
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: hawkes-torch
+  Building editable for hawkes-torch (pyproject.toml): started
+  Building editable for hawkes-torch (pyproject.toml): finished with status 'done'
+  Created wheel for hawkes-torch: filename=hawkes_torch-0.1.0-0.editable-py3-none-any.whl size=2127 sha256=6ad9bfa7cdbe655059d3b5f5408bfb5608441139d55e86843fec9f4fa37d6659
+  Stored in directory: /tmp/pip-ephem-wheel-cache-54zn4vns/wheels/79/47/b1/bd340ec9de9e743eb29a1a3c112c37d62cce0d3f2760038a79
+Successfully built hawkes-torch
+Installing collected packages: hawkes-torch
+Successfully installed hawkes-torch-0.1.0

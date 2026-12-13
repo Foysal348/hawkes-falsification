@@ -1,0 +1,725 @@
+=== start 2026-12-13T16:37:09Z
+Sun Dec 13 16:37:09 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 620.70.10              KMD Version: 620.70.10     CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA H200                    On  |   00000000:73:00.0 Off |                    0 |
+| N/A   27C    P0             77W /  700W |       4MiB / 143771MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+Architecture:        x86_64
+CPU op-mode(s):      32-bit, 64-bit
+Address sizes:       46 bits physical, 48 bits virtual
+Byte Order:          Little Endian
+CPU(s):              16
+On-line CPU(s) list: 0-15
+Vendor ID:           GenuineIntel
+Model name:          unknown
+CPU family:          6
+Model:               143
+Thread(s) per core:  1
+Core(s) per socket:  16
+Socket(s):           1
+Stepping:            unknown
+BogoMIPS:            3012.55
+Flags:               fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm pni pclmulqdq monitor ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq rdpid cldemote movdiri movdir64b md_clear serialize avx512_fp16 flush_l1d arch_capabilities
+Hypervisor vendor:   KVM
+Virtualization type: full
+NUMA node(s):        1
+NUMA node0 CPU(s):   0-15
+               total        used        free      shared  buff/cache   available
+Mem:             115           0         114           0           0         114
+Swap:              0           0           0
+172d69094c9f1c05f0b999ebd773036ce842842809c301fe44a2cb44d29296b6  falsify/hawkes_lib_bench.py
+2f4ab4c7083fa7c52b56550886f4afff696934f55748f0be68301151f0ba2dbd  falsify/hawkes_ref.py
+f117c5d08cd34cfe32a45ab6647e197c017332bbfc02dc9abf2b535b64112fad  falsify/hawkes_sim.py
+5db63707b13c92533090c8af56bb4a852f88c46417028fa51f22810dd169b5fe  falsify/test_hawkes_ref.py
+8215657f80848aab3fa1dc8d907e1874676dded7d1aec583f9099e0c47a2702d  falsify/run_lor.sh
+Python 3.12.3
+contourpy==1.4.0
+cycler==0.12.1
+filelock==4.2.4
+fonttools==4.69.1
+fsspec==2026.9.0
+Jinja2==3.1.6
+kiwisolver==1.5.1
+llvmlite==0.50.0
+MarkupSafe==3.0.3
+matplotlib==3.11.2
+mpmath==1.3.0
+networkx==3.7
+numba==0.68.1
+numpy==2.5.5
+nvidia-cublas-cu12==12.8.3.14
+nvidia-cuda-cupti-cu12==12.8.57
+nvidia-cuda-nvrtc-cu12==12.8.61
+nvidia-cuda-runtime-cu12==12.8.57
+nvidia-cudnn-cu12==9.7.1.26
+nvidia-cufft-cu12==11.3.3.41
+nvidia-cufile-cu12==1.13.0.11
+nvidia-curand-cu12==10.3.9.55
+nvidia-cusolver-cu12==11.7.2.55
+nvidia-cusparse-cu12==12.5.7.53
+nvidia-cusparselt-cu12==0.6.3
+nvidia-nccl-cu12==2.26.2
+nvidia-nvjitlink-cu12==12.8.61
+nvidia-nvtx-cu12==12.8.55
+packaging==26.4
+pandas==3.1.2
+pillow==13.0.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+scipy==1.18.1
+setuptools==78.1.0
+sympy==1.14.0
+torch==2.7.1+cu128
+triton==3.3.1
+typing_extensions==4.16.0
+tzdata==2026.6
+wheel==0.48.0
+7ec434974aa56554d48a21f0a79708f60f27b365 Thu Oct 29 22:56:21 2026 -0400 readme svg equations
+install 7ec4349 exit 0
+7ec4349 imports ok 2.7.1+cu128 True /opt/src_7ec4349/src/hawkes/__init__.py
+858dc4346c446f334166307551af530f614858a1 Mon Nov 2 05:40:43 2026 -0500 gamma grad fix
+install 858dc43 exit 0
+858dc43 imports ok 2.7.1+cu128 True /opt/src_858dc43/src/hawkes/__init__.py
+52b7bbf1843d65ff2328bf4c803cc5834c60c8b3 Thu Nov 26 03:07:41 2026 -0500 Merge pull request #6 from ahmrr/dev/cub-scan
+install 52b7bbf exit 0
+52b7bbf imports ok 2.7.1+cu128 True /opt/src_52b7bbf/src/hawkes/__init__.py
+=== [test_reference] 2026-12-13T16:39:56Z: /opt/base/bin/python falsify/test_hawkes_ref.py
+=== [test_reference] exit 0 2026-12-13T16:40:05Z
+N=300 M=5 K=3 vs float64 autograd (O(N^2)): {'L': '3.2e-16', 'lam': '3.7e-16', 'mu': '2.1e-16', 'alpha': '2.9e-16', 'gamma': '2.2e-15'}
+   finite differences: max rel err 2.6e-08
+   multicore vs sequential (float64): max rel 5.2e-15
+   time shift +1e6 (float64): max rel change 1.5e-10
+N=1500 M=10 K=3 vs float64 autograd (O(N^2)): {'L': '1.4e-16', 'lam': '4.3e-16', 'mu': '1.2e-16', 'alpha': '1.8e-16', 'gamma': '1.4e-15'}
+   finite differences: max rel err 1.2e-07
+   multicore vs sequential (float64): max rel 4.0e-16
+   time shift +1e6 (float64): max rel change 2.7e-11
+N=800 M=40 K=2 vs float64 autograd (O(N^2)): {'L': '5.6e-16', 'lam': '4.2e-16', 'mu': '1.7e-16', 'alpha': '2.5e-16', 'gamma': '5.6e-16'}
+   finite differences: max rel err 2.2e-08
+   multicore vs sequential (float64): max rel 4.3e-16
+   time shift +1e6 (float64): max rel change 1.8e-11
+N=1e5 float32 vs float64: gamma grad max rel 9.3e-06, intensity max rel 2.3e-07
+ALL CHECKS PASSED
+=== [probe_7ec4349] 2026-12-13T16:40:05Z: /opt/venv_7ec4349/bin/python falsify/hawkes_lib_bench.py --mode probe --tag 7ec4349 --out results/7ec4349 --cache sim_cache
+=== [probe_7ec4349] exit 0 2026-12-13T16:40:09Z
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate"
+ ],
+ "_hawkes_nll_functions": [
+  "Any",
+  "Callable",
+  "HawkesIntegratedExcitation",
+  "HawkesLogSumIntensity",
+  "_compute_alpha_grad",
+  "_compute_gamma_grad",
+  "_torch_scan",
+  "config",
+  "math",
+  "torch",
+  "utils"
+ ],
+ "_hawkes_reference_importable": "ModuleNotFoundError(\"No module named 'hawkes.models.hawkes.hawkes_nll_function'\")",
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_gamma": [
+   3
+  ],
+  "_alpha": [
+   3,
+   6,
+   6
+  ],
+  "base_process._mu": [
+   6
+  ]
+ }
+}
+DONE probe 7ec4349
+=== [accuracy_7ec4349] 2026-12-13T16:40:09Z: /opt/venv_7ec4349/bin/python falsify/hawkes_lib_bench.py --mode accuracy --tag 7ec4349 --out results/7ec4349 --cache sim_cache --device cuda --ns 100,1000,10000,100000,1000000
+=== [accuracy_7ec4349] exit 1 2026-12-13T16:40:22Z
+[7ec4349] N=1000 seed=4 shift=100000 (T=1.007e+05, sim 0s): worst over 10 epochs  intensity=2.15e-07  loglik=1.37e-07  mu=2.94e-07  alpha=1.59e-03  gamma=1.71e-02  intensity_e2e=1.63e-02  loglik_e2e=8.13e-07  mu_e2e=4.03e-06  alpha_e2e=8.05e+00  gamma_e2e=1.95e-02
+[7ec4349] N=10000 seed=0 shift=0 (T=7222, sim 0s): worst over 10 epochs  intensity=2.71e-07  loglik=1.02e-07  mu=4.84e-05  alpha=1.26e-02  gamma=2.11e-04  intensity_e2e=9.55e-04  loglik_e2e=2.67e-07  mu_e2e=3.05e-03  alpha_e2e=7.01e-02  gamma_e2e=1.80e-04
+[7ec4349] N=10000 seed=0 shift=100000 (T=1.072e+05, sim 0s): worst over 10 epochs  intensity=2.38e-07  loglik=1.28e-07  mu=1.96e-07  alpha=5.72e-04  gamma=3.27e-03  intensity_e2e=1.55e-02  loglik_e2e=4.13e-06  mu_e2e=1.62e-05  alpha_e2e=1.12e+00  gamma_e2e=4.13e-03
+[7ec4349] N=10000 seed=1 shift=0 (T=7240, sim 0s): worst over 10 epochs  intensity=2.41e-07  loglik=7.50e-08  mu=1.18e-05  alpha=1.44e-03  gamma=1.18e-04  intensity_e2e=9.07e-04  loglik_e2e=1.51e-07  mu_e2e=2.71e-04  alpha_e2e=1.90e-02  gamma_e2e=1.28e-04
+[7ec4349] N=10000 seed=1 shift=100000 (T=1.072e+05, sim 0s): worst over 10 epochs  intensity=2.35e-07  loglik=9.08e-08  mu=2.02e-07  alpha=3.59e-02  gamma=2.89e-03  intensity_e2e=1.47e-02  loglik_e2e=4.91e-06  mu_e2e=1.74e-05  alpha_e2e=2.65e+00  gamma_e2e=2.67e-03
+[7ec4349] N=10000 seed=2 shift=0 (T=7099, sim 0s): worst over 10 epochs  intensity=2.53e-07  loglik=1.31e-07  mu=1.53e-04  alpha=2.03e-03  gamma=1.52e-04  intensity_e2e=9.15e-04  loglik_e2e=2.22e-07  mu_e2e=3.97e-03  alpha_e2e=1.10e+00  gamma_e2e=1.34e-04
+[7ec4349] N=10000 seed=2 shift=100000 (T=1.071e+05, sim 0s): worst over 10 epochs  intensity=2.43e-07  loglik=1.29e-07  mu=1.97e-07  alpha=1.12e-03  gamma=6.01e-03  intensity_e2e=1.56e-02  loglik_e2e=3.34e-06  mu_e2e=1.82e-05  alpha_e2e=9.72e-01  gamma_e2e=6.04e-03
+[7ec4349] N=10000 seed=3 shift=0 (T=6952, sim 0s): worst over 10 epochs  intensity=2.51e-07  loglik=8.05e-08  mu=3.22e-04  alpha=3.51e-03  gamma=1.43e-04  intensity_e2e=9.84e-04  loglik_e2e=7.31e-07  mu_e2e=1.48e-02  alpha_e2e=5.22e-02  gamma_e2e=1.30e-04
+[7ec4349] N=10000 seed=3 shift=100000 (T=1.07e+05, sim 0s): worst over 10 epochs  intensity=2.47e-07  loglik=7.47e-08  mu=1.97e-07  alpha=5.13e-03  gamma=3.12e-03  intensity_e2e=1.59e-02  loglik_e2e=3.77e-06  mu_e2e=8.38e-06  alpha_e2e=1.46e+00  gamma_e2e=2.82e-03
+[7ec4349] N=10000 seed=4 shift=0 (T=6949, sim 0s): worst over 10 epochs  intensity=2.38e-07  loglik=9.09e-08  mu=6.52e-05  alpha=1.55e-03  gamma=1.60e-04  intensity_e2e=1.01e-03  loglik_e2e=2.90e-07  mu_e2e=8.27e-04  alpha_e2e=2.98e-02  gamma_e2e=1.58e-04
+[7ec4349] N=10000 seed=4 shift=100000 (T=1.069e+05, sim 0s): worst over 10 epochs  intensity=2.53e-07  loglik=1.02e-07  mu=1.91e-07  alpha=2.77e-03  gamma=4.49e-03  intensity_e2e=1.63e-02  loglik_e2e=5.45e-06  mu_e2e=1.44e-05  alpha_e2e=4.93e-01  gamma_e2e=4.63e-03
+[7ec4349] N=100000 seed=0 shift=0 (T=7.069e+04, sim 0s): worst over 10 epochs  intensity=2.77e-07  loglik=8.67e-08  mu=8.02e-06  alpha=5.09e-03  gamma=5.76e-04  intensity_e2e=1.61e-02  loglik_e2e=6.79e-07  mu_e2e=2.74e-03  alpha_e2e=2.57e-02  gamma_e2e=5.79e-04
+[7ec4349] N=100000 seed=0 shift=100000 (T=1.707e+05, sim 0s): worst over 10 epochs  intensity=3.32e-07  loglik=6.42e-08  mu=3.61e-07  alpha=1.58e-02  gamma=3.51e-03  intensity_e2e=3.21e-02  loglik_e2e=5.92e-06  mu_e2e=1.12e-04  alpha_e2e=1.01e+00  gamma_e2e=3.74e-03
+[7ec4349] N=100000 seed=1 shift=0 (T=7.202e+04, sim 0s): worst over 10 epochs  intensity=2.73e-07  loglik=1.03e-07  mu=3.05e-05  alpha=7.41e-03  gamma=6.98e-04  intensity_e2e=1.53e-02  loglik_e2e=1.75e-06  mu_e2e=4.36e-03  alpha_e2e=7.88e-02  gamma_e2e=5.07e-04
+[7ec4349] N=100000 seed=1 shift=100000 (T=1.72e+05, sim 0s): worst over 10 epochs  intensity=2.88e-07  loglik=7.68e-08  mu=2.20e-07  alpha=4.77e-01  gamma=2.27e-03  intensity_e2e=3.29e-02  loglik_e2e=1.47e-05  mu_e2e=7.70e-05  alpha_e2e=1.53e+00  gamma_e2e=2.32e-03
+[7ec4349] N=100000 seed=2 shift=0 (T=7.088e+04, sim 0s): worst over 10 epochs  intensity=2.64e-07  loglik=1.44e-07  mu=2.06e-05  alpha=3.90e+00  gamma=5.46e-04  intensity_e2e=1.59e-02  loglik_e2e=5.07e-07  mu_e2e=9.36e-03  alpha_e2e=2.41e+00  gamma_e2e=5.61e-04
+[7ec4349] N=100000 seed=2 shift=100000 (T=1.709e+05, sim 0s): worst over 10 epochs  intensity=2.83e-07  loglik=1.13e-07  mu=3.10e-07  alpha=6.03e-03  gamma=2.58e-03  intensity_e2e=3.17e-02  loglik_e2e=7.38e-06  mu_e2e=6.81e-05  alpha_e2e=1.38e-01  gamma_e2e=2.40e-03
+[7ec4349] N=100000 seed=3 shift=0 (T=7.072e+04, sim 0s): worst over 10 epochs  intensity=2.73e-07  loglik=1.29e-07  mu=1.81e-05  alpha=8.50e-03  gamma=3.97e-04  intensity_e2e=1.56e-02  loglik_e2e=7.28e-07  mu_e2e=4.50e-03  alpha_e2e=6.83e-02  gamma_e2e=4.63e-04
+[7ec4349] N=100000 seed=3 shift=100000 (T=1.707e+05, sim 0s): worst over 10 epochs  intensity=3.01e-07  loglik=7.35e-08  mu=3.63e-07  alpha=5.96e-02  gamma=1.91e-03  intensity_e2e=3.34e-02  loglik_e2e=5.67e-06  mu_e2e=5.74e-05  alpha_e2e=2.14e+00  gamma_e2e=2.50e-03
+[7ec4349] N=100000 seed=4 shift=0 (T=6.904e+04, sim 0s): worst over 10 epochs  intensity=2.78e-07  loglik=1.29e-07  mu=8.63e-06  alpha=2.89e-03  gamma=7.01e-04  intensity_e2e=1.52e-02  loglik_e2e=7.30e-07  mu_e2e=7.22e-04  alpha_e2e=2.37e-02  gamma_e2e=6.30e-04
+[7ec4349] N=100000 seed=4 shift=100000 (T=1.69e+05, sim 0s): worst over 10 epochs  intensity=2.85e-07  loglik=7.84e-08  mu=2.91e-07  alpha=1.04e-02  gamma=3.10e-03  intensity_e2e=3.22e-02  loglik_e2e=3.07e-06  mu_e2e=8.55e-05  alpha_e2e=2.53e-01  gamma_e2e=3.60e-03
+Traceback (most recent call last):
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 442, in <module>
+    dict(probe=probe, accuracy=accuracy, timing=timing, memory=memory)[args.mode]()
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 207, in accuracy
+    nll = model.nll(seq, batch_size=min(args.batch, N))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/hawkes_base.py", line 365, in nll
+    nll_log_sum = HawkesLogSumIntensity.apply(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/base/lib/python3.12/site-packages/torch/autograd/function.py", line 575, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/_hawkes_nll.py", line 49, in forward
+    batch_intensity = intensity_at_events_fn(
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/hawkes_base.py", line 557, in intensity_at_events
+    intensity = mu + excitation
+                ~~~^~~~~~~~~~~~
+RuntimeError: The size of tensor a (1000000) must match the size of tensor b (524288) at non-singleton dimension 0
+=== [accuracy_1e7_7ec4349] 2026-12-13T16:40:22Z: /opt/venv_7ec4349/bin/python falsify/hawkes_lib_bench.py --mode accuracy --tag 7ec4349 --out results/7ec4349_1e7 --cache sim_cache --device cuda --ns 10000000 --seeds 0
+=== [accuracy_1e7_7ec4349] exit 1 2026-12-13T16:40:29Z
+ "_hawkes_reference_importable": "ModuleNotFoundError(\"No module named 'hawkes.models.hawkes.hawkes_nll_function'\")",
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_gamma": [
+   3
+  ],
+  "_alpha": [
+   3,
+   6,
+   6
+  ],
+  "base_process._mu": [
+   6
+  ]
+ }
+}
+Traceback (most recent call last):
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 442, in <module>
+    dict(probe=probe, accuracy=accuracy, timing=timing, memory=memory)[args.mode]()
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 207, in accuracy
+    nll = model.nll(seq, batch_size=min(args.batch, N))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/hawkes_base.py", line 365, in nll
+    nll_log_sum = HawkesLogSumIntensity.apply(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/base/lib/python3.12/site-packages/torch/autograd/function.py", line 575, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/_hawkes_nll.py", line 49, in forward
+    batch_intensity = intensity_at_events_fn(
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/hawkes_base.py", line 557, in intensity_at_events
+    intensity = mu + excitation
+                ~~~^~~~~~~~~~~~
+RuntimeError: The size of tensor a (10000000) must match the size of tensor b (524288) at non-singleton dimension 0
+=== [probe_858dc43] 2026-12-13T16:40:29Z: /opt/venv_858dc43/bin/python falsify/hawkes_lib_bench.py --mode probe --tag 858dc43 --out results/858dc43 --cache sim_cache
+=== [probe_858dc43] exit 0 2026-12-13T16:40:32Z
+ ],
+ "FitConfig_fields": [
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate"
+ ],
+ "_hawkes_nll_functions": [
+  "Any",
+  "Callable",
+  "HawkesIntegratedExcitation",
+  "HawkesLogSumIntensity",
+  "_compute_alpha_grad",
+  "_compute_elapsed_time_states",
+  "_torch_scan",
+  "torch",
+  "utils"
+ ],
+ "_hawkes_reference_importable": "ModuleNotFoundError(\"No module named 'hawkes.models.hawkes.hawkes_nll_function'\")",
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_gamma": [
+   3
+  ],
+  "_alpha": [
+   3,
+   6,
+   6
+  ],
+  "base_process._mu": [
+   6
+  ]
+ }
+}
+DONE probe 858dc43
+=== [accuracy_858dc43] 2026-12-13T16:40:32Z: /opt/venv_858dc43/bin/python falsify/hawkes_lib_bench.py --mode accuracy --tag 858dc43 --out results/858dc43 --cache sim_cache --device cuda --ns 100,1000,10000,100000,1000000
+=== [accuracy_858dc43] exit 0 2026-12-13T16:41:18Z
+[858dc43] N=10000 seed=2 shift=0 (T=7099, sim 0s): worst over 10 epochs  intensity=2.73e-07  loglik=1.09e-07  mu=5.93e-04  alpha=4.33e-03  gamma=2.86e-07  intensity_e2e=9.15e-04  loglik_e2e=1.89e-07  mu_e2e=3.22e-03  alpha_e2e=1.10e+00  gamma_e2e=2.20e-05
+[858dc43] N=10000 seed=2 shift=100000 (T=1.071e+05, sim 0s): worst over 10 epochs  intensity=2.45e-07  loglik=1.12e-07  mu=2.26e-07  alpha=8.56e-04  gamma=1.79e-07  intensity_e2e=1.56e-02  loglik_e2e=3.41e-06  mu_e2e=1.81e-05  alpha_e2e=9.69e-01  gamma_e2e=1.92e-04
+[858dc43] N=10000 seed=3 shift=0 (T=6952, sim 0s): worst over 10 epochs  intensity=3.02e-07  loglik=7.64e-08  mu=2.22e-03  alpha=1.17e-02  gamma=3.17e-07  intensity_e2e=9.84e-04  loglik_e2e=7.33e-07  mu_e2e=1.67e-02  alpha_e2e=6.06e-02  gamma_e2e=5.72e-05
+[858dc43] N=10000 seed=3 shift=100000 (T=1.07e+05, sim 0s): worst over 10 epochs  intensity=2.60e-07  loglik=7.47e-08  mu=2.00e-07  alpha=7.11e-03  gamma=2.99e-07  intensity_e2e=1.59e-02  loglik_e2e=3.78e-06  mu_e2e=8.44e-06  alpha_e2e=1.45e+00  gamma_e2e=5.02e-04
+[858dc43] N=10000 seed=4 shift=0 (T=6949, sim 0s): worst over 10 epochs  intensity=2.45e-07  loglik=1.12e-07  mu=2.02e-04  alpha=1.38e-03  gamma=2.64e-07  intensity_e2e=1.01e-03  loglik_e2e=2.90e-07  mu_e2e=8.61e-04  alpha_e2e=2.96e-02  gamma_e2e=9.72e-06
+[858dc43] N=10000 seed=4 shift=100000 (T=1.069e+05, sim 0s): worst over 10 epochs  intensity=2.68e-07  loglik=1.02e-07  mu=2.19e-07  alpha=2.78e-03  gamma=2.20e-07  intensity_e2e=1.63e-02  loglik_e2e=5.45e-06  mu_e2e=1.44e-05  alpha_e2e=4.92e-01  gamma_e2e=1.22e-03
+[858dc43] N=100000 seed=0 shift=0 (T=7.069e+04, sim 0s): worst over 10 epochs  intensity=2.97e-07  loglik=1.29e-07  mu=2.03e-04  alpha=6.38e-03  gamma=2.31e-07  intensity_e2e=1.61e-02  loglik_e2e=7.02e-07  mu_e2e=2.75e-03  alpha_e2e=2.62e-02  gamma_e2e=2.48e-05
+[858dc43] N=100000 seed=0 shift=100000 (T=1.707e+05, sim 0s): worst over 10 epochs  intensity=3.09e-07  loglik=1.56e-07  mu=5.55e-06  alpha=2.00e-02  gamma=2.21e-07  intensity_e2e=3.21e-02  loglik_e2e=5.86e-06  mu_e2e=1.15e-04  alpha_e2e=1.02e+00  gamma_e2e=8.65e-04
+[858dc43] N=100000 seed=1 shift=0 (T=7.202e+04, sim 0s): worst over 10 epochs  intensity=2.90e-07  loglik=1.14e-07  mu=2.06e-04  alpha=8.96e-03  gamma=2.03e-07  intensity_e2e=1.53e-02  loglik_e2e=1.75e-06  mu_e2e=4.42e-03  alpha_e2e=8.18e-02  gamma_e2e=2.49e-04
+[858dc43] N=100000 seed=1 shift=100000 (T=1.72e+05, sim 0s): worst over 10 epochs  intensity=2.79e-07  loglik=4.92e-08  mu=5.06e-06  alpha=3.58e-01  gamma=2.33e-07  intensity_e2e=3.29e-02  loglik_e2e=1.47e-05  mu_e2e=7.86e-05  alpha_e2e=1.45e+00  gamma_e2e=1.52e-03
+[858dc43] N=100000 seed=2 shift=0 (T=7.088e+04, sim 0s): worst over 10 epochs  intensity=2.80e-07  loglik=1.37e-07  mu=3.04e-03  alpha=8.08e-01  gamma=3.32e-07  intensity_e2e=1.59e-02  loglik_e2e=4.91e-07  mu_e2e=1.24e-02  alpha_e2e=1.39e+00  gamma_e2e=4.70e-05
+[858dc43] N=100000 seed=2 shift=100000 (T=1.709e+05, sim 0s): worst over 10 epochs  intensity=2.96e-07  loglik=1.23e-07  mu=4.28e-06  alpha=5.75e-03  gamma=1.67e-07  intensity_e2e=3.17e-02  loglik_e2e=7.40e-06  mu_e2e=6.76e-05  alpha_e2e=1.37e-01  gamma_e2e=7.12e-04
+[858dc43] N=100000 seed=3 shift=0 (T=7.072e+04, sim 0s): worst over 10 epochs  intensity=2.89e-07  loglik=1.26e-07  mu=5.12e-04  alpha=9.90e-03  gamma=2.40e-07  intensity_e2e=1.56e-02  loglik_e2e=7.28e-07  mu_e2e=4.04e-03  alpha_e2e=6.68e-02  gamma_e2e=8.99e-05
+[858dc43] N=100000 seed=3 shift=100000 (T=1.707e+05, sim 0s): worst over 10 epochs  intensity=3.03e-07  loglik=7.35e-08  mu=4.57e-06  alpha=8.32e-02  gamma=1.95e-07  intensity_e2e=3.34e-02  loglik_e2e=5.67e-06  mu_e2e=5.71e-05  alpha_e2e=2.06e+00  gamma_e2e=6.02e-04
+[858dc43] N=100000 seed=4 shift=0 (T=6.904e+04, sim 0s): worst over 10 epochs  intensity=2.93e-07  loglik=1.36e-07  mu=1.65e-04  alpha=2.80e-03  gamma=2.61e-07  intensity_e2e=1.52e-02  loglik_e2e=7.86e-07  mu_e2e=6.23e-04  alpha_e2e=2.49e-02  gamma_e2e=1.12e-04
+[858dc43] N=100000 seed=4 shift=100000 (T=1.69e+05, sim 0s): worst over 10 epochs  intensity=3.18e-07  loglik=7.09e-08  mu=4.03e-06  alpha=1.33e-02  gamma=2.03e-07  intensity_e2e=3.22e-02  loglik_e2e=3.07e-06  mu_e2e=8.46e-05  alpha_e2e=2.56e-01  gamma_e2e=5.02e-04
+[858dc43] N=1000000 seed=0 shift=0 (T=7.081e+05, sim 0s): worst over 10 epochs  intensity=3.15e-07  loglik=5.06e-08  mu=2.08e-03  alpha=1.46e-01  gamma=3.03e-07  intensity_e2e=1.52e-01  loglik_e2e=4.84e-05  mu_e2e=1.39e-02  alpha_e2e=4.08e-01  gamma_e2e=6.81e-03
+[858dc43] N=1000000 seed=0 shift=100000 (T=8.081e+05, sim 0s): worst over 10 epochs  intensity=3.28e-07  loglik=7.39e-08  mu=1.99e-03  alpha=7.28e-02  gamma=4.03e-07  intensity_e2e=1.52e-01  loglik_e2e=6.45e-05  mu_e2e=5.07e-03  alpha_e2e=1.83e-01  gamma_e2e=8.08e-03
+[858dc43] N=1000000 seed=1 shift=0 (T=7.192e+05, sim 0s): worst over 10 epochs  intensity=3.12e-07  loglik=7.44e-08  mu=1.65e-01  alpha=9.19e-02  gamma=2.81e-07  intensity_e2e=1.38e-01  loglik_e2e=5.12e-05  mu_e2e=2.61e-01  alpha_e2e=1.34e+00  gamma_e2e=8.45e-03
+[858dc43] N=1000000 seed=1 shift=100000 (T=8.192e+05, sim 0s): worst over 10 epochs  intensity=3.22e-07  loglik=9.66e-08  mu=1.22e-02  alpha=8.43e-02  gamma=3.45e-07  intensity_e2e=1.39e-01  loglik_e2e=6.91e-05  mu_e2e=6.44e-02  alpha_e2e=1.86e+00  gamma_e2e=9.57e-03
+[858dc43] N=1000000 seed=2 shift=0 (T=7.054e+05, sim 0s): worst over 10 epochs  intensity=3.35e-07  loglik=3.38e-08  mu=4.84e-04  alpha=3.56e+00  gamma=3.73e-07  intensity_e2e=1.46e-01  loglik_e2e=5.76e-05  mu_e2e=5.82e-03  alpha_e2e=1.44e+00  gamma_e2e=1.14e-02
+[858dc43] N=1000000 seed=2 shift=100000 (T=8.054e+05, sim 0s): worst over 10 epochs  intensity=3.32e-07  loglik=1.03e-07  mu=1.64e-03  alpha=4.21e-01  gamma=4.04e-07  intensity_e2e=1.46e-01  loglik_e2e=7.39e-05  mu_e2e=2.20e-02  alpha_e2e=1.99e+00  gamma_e2e=1.20e-02
+[858dc43] N=1000000 seed=3 shift=0 (T=7.11e+05, sim 0s): worst over 10 epochs  intensity=3.26e-07  loglik=6.95e-08  mu=1.22e-03  alpha=3.53e-02  gamma=1.97e-07  intensity_e2e=1.44e-01  loglik_e2e=5.37e-05  mu_e2e=8.72e-03  alpha_e2e=2.22e-01  gamma_e2e=7.23e-03
+[858dc43] N=1000000 seed=3 shift=100000 (T=8.11e+05, sim 0s): worst over 10 epochs  intensity=3.34e-07  loglik=5.75e-08  mu=2.84e-03  alpha=7.22e-02  gamma=4.07e-07  intensity_e2e=1.47e-01  loglik_e2e=7.07e-05  mu_e2e=4.23e-02  alpha_e2e=8.75e-01  gamma_e2e=8.42e-03
+[858dc43] N=1000000 seed=4 shift=0 (T=6.875e+05, sim 0s): worst over 10 epochs  intensity=3.58e-07  loglik=8.68e-08  mu=1.33e-03  alpha=5.79e-02  gamma=2.70e-07  intensity_e2e=1.39e-01  loglik_e2e=4.79e-05  mu_e2e=3.27e-03  alpha_e2e=1.85e-01  gamma_e2e=6.92e-03
+[858dc43] N=1000000 seed=4 shift=100000 (T=7.875e+05, sim 0s): worst over 10 epochs  intensity=3.30e-07  loglik=6.90e-08  mu=7.53e-04  alpha=7.55e-02  gamma=3.53e-07  intensity_e2e=1.39e-01  loglik_e2e=6.91e-05  mu_e2e=1.14e-02  alpha_e2e=3.30e-01  gamma_e2e=8.82e-03
+SUMMARY worst max-rel error over seeds x epochs (bounds: intensity 1e-5, gradients 1e-4).
+  plain columns: reference on the float32-rounded times the library receives (library arithmetic only);
+  *_e2e columns: reference on the exact float64 times (adds float32 storage of absolute times).
+  N=100 shift=0                intensity=1.94e-07  loglik=1.25e-07  mu=1.95e-04  alpha=3.10e-03  gamma=3.62e-06  intensity_e2e=8.37e-06  loglik_e2e=1.70e-07  mu_e2e=5.61e-04  alpha_e2e=1.10e-01  gamma_e2e=1.15e-04
+  N=100 shift=100000           intensity=2.09e-07  loglik=1.30e-07  mu=2.61e-07  alpha=1.47e-03  gamma=2.01e-06  intensity_e2e=1.27e-02  loglik_e2e=1.18e-06  mu_e2e=1.88e-06  alpha_e2e=2.66e+01  gamma_e2e=9.13e-02
+  N=1000 shift=0               intensity=2.51e-07  loglik=1.69e-07  mu=2.87e-03  alpha=2.11e-02  gamma=5.99e-07  intensity_e2e=1.26e-04  loglik_e2e=2.43e-07  mu_e2e=7.43e-03  alpha_e2e=1.93e-01  gamma_e2e=2.03e-05
+  N=1000 shift=100000          intensity=2.29e-07  loglik=1.65e-07  mu=2.79e-07  alpha=5.62e-03  gamma=4.09e-07  intensity_e2e=1.63e-02  loglik_e2e=3.73e-06  mu_e2e=5.29e-06  alpha_e2e=9.83e+00  gamma_e2e=2.78e-03
+  N=10000 shift=0              intensity=3.02e-07  loglik=1.44e-07  mu=2.22e-03  alpha=1.29e-02  gamma=3.17e-07  intensity_e2e=1.01e-03  loglik_e2e=7.33e-07  mu_e2e=1.67e-02  alpha_e2e=1.10e+00  gamma_e2e=5.72e-05
+  N=10000 shift=100000         intensity=2.68e-07  loglik=1.12e-07  mu=2.58e-07  alpha=2.89e-02  gamma=2.99e-07  intensity_e2e=1.63e-02  loglik_e2e=5.45e-06  mu_e2e=1.81e-05  alpha_e2e=2.72e+00  gamma_e2e=1.22e-03
+  N=100000 shift=0             intensity=2.97e-07  loglik=1.37e-07  mu=3.04e-03  alpha=8.08e-01  gamma=3.32e-07  intensity_e2e=1.61e-02  loglik_e2e=1.75e-06  mu_e2e=1.24e-02  alpha_e2e=1.39e+00  gamma_e2e=2.49e-04
+  N=100000 shift=100000        intensity=3.18e-07  loglik=1.56e-07  mu=5.55e-06  alpha=3.58e-01  gamma=2.33e-07  intensity_e2e=3.34e-02  loglik_e2e=1.47e-05  mu_e2e=1.15e-04  alpha_e2e=2.06e+00  gamma_e2e=1.52e-03
+  N=1000000 shift=0            intensity=3.58e-07  loglik=8.68e-08  mu=1.65e-01  alpha=3.56e+00  gamma=3.73e-07  intensity_e2e=1.52e-01  loglik_e2e=5.76e-05  mu_e2e=2.61e-01  alpha_e2e=1.44e+00  gamma_e2e=1.14e-02
+  N=1000000 shift=100000       intensity=3.34e-07  loglik=1.03e-07  mu=1.22e-02  alpha=4.21e-01  gamma=4.07e-07  intensity_e2e=1.52e-01  loglik_e2e=7.39e-05  mu_e2e=6.44e-02  alpha_e2e=1.99e+00  gamma_e2e=1.20e-02
+DONE accuracy 858dc43
+=== [accuracy_1e7_858dc43] 2026-12-13T16:41:18Z: /opt/venv_858dc43/bin/python falsify/hawkes_lib_bench.py --mode accuracy --tag 858dc43 --out results/858dc43_1e7 --cache sim_cache --device cuda --ns 10000000 --seeds 0
+=== [accuracy_1e7_858dc43] exit 0 2026-12-13T16:42:27Z
+ "_hawkes_nll_functions": [
+  "Any",
+  "Callable",
+  "HawkesIntegratedExcitation",
+  "HawkesLogSumIntensity",
+  "_compute_alpha_grad",
+  "_compute_elapsed_time_states",
+  "_torch_scan",
+  "torch",
+  "utils"
+ ],
+ "_hawkes_reference_importable": "ModuleNotFoundError(\"No module named 'hawkes.models.hawkes.hawkes_nll_function'\")",
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_gamma": [
+   3
+  ],
+  "_alpha": [
+   3,
+   6,
+   6
+  ],
+  "base_process._mu": [
+   6
+  ]
+ }
+}
+[858dc43] N=10000000 seed=0 shift=0 (T=7.07e+06, sim 0s): worst over 10 epochs  intensity=3.53e-07  loglik=1.41e-07  mu=9.37e-03  alpha=1.08e+00  gamma=4.39e-07  intensity_e2e=1.77e+00  loglik_e2e=4.24e-03  mu_e2e=7.64e-01  alpha_e2e=1.70e+02  gamma_e2e=5.66e-01
+[858dc43] N=10000000 seed=0 shift=100000 (T=7.17e+06, sim 0s): worst over 10 epochs  intensity=3.81e-07  loglik=1.46e-07  mu=8.69e-03  alpha=4.34e-02  gamma=6.39e-07  intensity_e2e=1.77e+00  loglik_e2e=4.36e-03  mu_e2e=1.67e+00  alpha_e2e=1.50e+01  gamma_e2e=5.71e-01
+SUMMARY worst max-rel error over seeds x epochs (bounds: intensity 1e-5, gradients 1e-4).
+  plain columns: reference on the float32-rounded times the library receives (library arithmetic only);
+  *_e2e columns: reference on the exact float64 times (adds float32 storage of absolute times).
+  N=10000000 shift=0           intensity=3.53e-07  loglik=1.41e-07  mu=9.37e-03  alpha=1.08e+00  gamma=4.39e-07  intensity_e2e=1.77e+00  loglik_e2e=4.24e-03  mu_e2e=7.64e-01  alpha_e2e=1.70e+02  gamma_e2e=5.66e-01
+  N=10000000 shift=100000      intensity=3.81e-07  loglik=1.46e-07  mu=8.69e-03  alpha=4.34e-02  gamma=6.39e-07  intensity_e2e=1.77e+00  loglik_e2e=4.36e-03  mu_e2e=1.67e+00  alpha_e2e=1.50e+01  gamma_e2e=5.71e-01
+DONE accuracy 858dc43
+=== [probe_52b7bbf] 2026-12-13T16:42:27Z: /opt/venv_52b7bbf/bin/python falsify/hawkes_lib_bench.py --mode probe --tag 52b7bbf --out results/52b7bbf --cache sim_cache
+=== [probe_52b7bbf] exit 0 2026-12-13T16:42:30Z
+ ],
+ "FitConfig_fields": [
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate"
+ ],
+ "_hawkes_nll_functions": [
+  "Any",
+  "Callable",
+  "HawkesIntegratedExcitation",
+  "HawkesLogSumIntensity",
+  "_compute_alpha_grad",
+  "_compute_elapsed_time_states",
+  "_torch_scan",
+  "torch",
+  "utils"
+ ],
+ "_hawkes_reference_importable": "ModuleNotFoundError(\"No module named 'hawkes.models.hawkes.hawkes_nll_function'\")",
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_gamma": [
+   3
+  ],
+  "_alpha": [
+   3,
+   6,
+   6
+  ],
+  "base_process._mu": [
+   6
+  ]
+ }
+}
+DONE probe 52b7bbf
+=== [accuracy_52b7bbf] 2026-12-13T16:42:30Z: /opt/venv_52b7bbf/bin/python falsify/hawkes_lib_bench.py --mode accuracy --tag 52b7bbf --out results/52b7bbf --cache sim_cache --device cuda --ns 100,1000,10000,100000,1000000
+=== [accuracy_52b7bbf] exit 0 2026-12-13T16:43:14Z
+[52b7bbf] N=10000 seed=2 shift=0 (T=7099, sim 0s): worst over 10 epochs  intensity=2.40e-07  loglik=8.34e-08  mu=3.41e-04  alpha=7.28e-03  gamma=2.75e-07  intensity_e2e=9.15e-04  loglik_e2e=1.62e-07  mu_e2e=3.47e-03  alpha_e2e=1.10e+00  gamma_e2e=2.22e-05
+[52b7bbf] N=10000 seed=2 shift=100000 (T=1.071e+05, sim 0s): worst over 10 epochs  intensity=2.63e-07  loglik=1.22e-07  mu=2.12e-07  alpha=6.44e-04  gamma=1.55e-07  intensity_e2e=1.56e-02  loglik_e2e=3.39e-06  mu_e2e=1.82e-05  alpha_e2e=9.68e-01  gamma_e2e=1.92e-04
+[52b7bbf] N=10000 seed=3 shift=0 (T=6952, sim 0s): worst over 10 epochs  intensity=2.70e-07  loglik=4.68e-08  mu=1.75e-03  alpha=9.80e-03  gamma=3.89e-07  intensity_e2e=9.84e-04  loglik_e2e=7.32e-07  mu_e2e=1.62e-02  alpha_e2e=5.86e-02  gamma_e2e=5.71e-05
+[52b7bbf] N=10000 seed=3 shift=100000 (T=1.07e+05, sim 0s): worst over 10 epochs  intensity=2.55e-07  loglik=7.47e-08  mu=1.92e-07  alpha=6.27e-03  gamma=5.22e-07  intensity_e2e=1.59e-02  loglik_e2e=3.78e-06  mu_e2e=8.44e-06  alpha_e2e=1.45e+00  gamma_e2e=5.02e-04
+[52b7bbf] N=10000 seed=4 shift=0 (T=6949, sim 0s): worst over 10 epochs  intensity=2.69e-07  loglik=1.12e-07  mu=1.34e-04  alpha=1.88e-03  gamma=2.70e-07  intensity_e2e=1.01e-03  loglik_e2e=2.88e-07  mu_e2e=8.98e-04  alpha_e2e=2.94e-02  gamma_e2e=9.72e-06
+[52b7bbf] N=10000 seed=4 shift=100000 (T=1.069e+05, sim 0s): worst over 10 epochs  intensity=2.68e-07  loglik=1.02e-07  mu=2.18e-07  alpha=8.56e-04  gamma=2.17e-07  intensity_e2e=1.63e-02  loglik_e2e=5.45e-06  mu_e2e=1.44e-05  alpha_e2e=4.92e-01  gamma_e2e=1.22e-03
+[52b7bbf] N=100000 seed=0 shift=0 (T=7.069e+04, sim 0s): worst over 10 epochs  intensity=2.97e-07  loglik=1.33e-07  mu=2.01e-04  alpha=6.30e-03  gamma=2.39e-07  intensity_e2e=1.61e-02  loglik_e2e=6.98e-07  mu_e2e=2.63e-03  alpha_e2e=2.55e-02  gamma_e2e=2.48e-05
+[52b7bbf] N=100000 seed=0 shift=100000 (T=1.707e+05, sim 0s): worst over 10 epochs  intensity=3.09e-07  loglik=1.59e-07  mu=4.53e-06  alpha=2.56e-02  gamma=2.57e-07  intensity_e2e=3.21e-02  loglik_e2e=5.86e-06  mu_e2e=1.15e-04  alpha_e2e=1.03e+00  gamma_e2e=8.65e-04
+[52b7bbf] N=100000 seed=1 shift=0 (T=7.202e+04, sim 0s): worst over 10 epochs  intensity=2.90e-07  loglik=9.13e-08  mu=1.10e-04  alpha=8.36e-03  gamma=2.87e-07  intensity_e2e=1.53e-02  loglik_e2e=1.75e-06  mu_e2e=4.25e-03  alpha_e2e=8.04e-02  gamma_e2e=2.49e-04
+[52b7bbf] N=100000 seed=1 shift=100000 (T=1.72e+05, sim 0s): worst over 10 epochs  intensity=2.63e-07  loglik=4.89e-08  mu=6.16e-06  alpha=3.66e-01  gamma=2.23e-07  intensity_e2e=3.29e-02  loglik_e2e=1.47e-05  mu_e2e=8.09e-05  alpha_e2e=1.44e+00  gamma_e2e=1.52e-03
+[52b7bbf] N=100000 seed=2 shift=0 (T=7.088e+04, sim 0s): worst over 10 epochs  intensity=2.78e-07  loglik=1.12e-07  mu=3.38e-04  alpha=5.61e+00  gamma=2.30e-07  intensity_e2e=1.59e-02  loglik_e2e=4.62e-07  mu_e2e=9.16e-03  alpha_e2e=3.28e+00  gamma_e2e=4.71e-05
+[52b7bbf] N=100000 seed=2 shift=100000 (T=1.709e+05, sim 0s): worst over 10 epochs  intensity=2.75e-07  loglik=9.36e-08  mu=3.80e-06  alpha=6.57e-03  gamma=1.57e-07  intensity_e2e=3.17e-02  loglik_e2e=7.34e-06  mu_e2e=6.65e-05  alpha_e2e=1.37e-01  gamma_e2e=7.12e-04
+[52b7bbf] N=100000 seed=3 shift=0 (T=7.072e+04, sim 0s): worst over 10 epochs  intensity=2.93e-07  loglik=7.78e-08  mu=1.16e-03  alpha=7.92e-03  gamma=2.23e-07  intensity_e2e=1.56e-02  loglik_e2e=7.28e-07  mu_e2e=4.30e-03  alpha_e2e=6.89e-02  gamma_e2e=8.99e-05
+[52b7bbf] N=100000 seed=3 shift=100000 (T=1.707e+05, sim 0s): worst over 10 epochs  intensity=2.86e-07  loglik=7.76e-08  mu=6.34e-06  alpha=7.25e-02  gamma=1.49e-07  intensity_e2e=3.34e-02  loglik_e2e=5.67e-06  mu_e2e=6.10e-05  alpha_e2e=2.05e+00  gamma_e2e=6.02e-04
+[52b7bbf] N=100000 seed=4 shift=0 (T=6.904e+04, sim 0s): worst over 10 epochs  intensity=2.70e-07  loglik=1.36e-07  mu=2.47e-04  alpha=2.38e-03  gamma=2.36e-07  intensity_e2e=1.52e-02  loglik_e2e=7.86e-07  mu_e2e=9.78e-04  alpha_e2e=2.53e-02  gamma_e2e=1.12e-04
+[52b7bbf] N=100000 seed=4 shift=100000 (T=1.69e+05, sim 0s): worst over 10 epochs  intensity=2.80e-07  loglik=6.98e-08  mu=3.63e-06  alpha=1.10e-02  gamma=1.79e-07  intensity_e2e=3.22e-02  loglik_e2e=3.07e-06  mu_e2e=8.52e-05  alpha_e2e=2.54e-01  gamma_e2e=5.02e-04
+[52b7bbf] N=1000000 seed=0 shift=0 (T=7.081e+05, sim 0s): worst over 10 epochs  intensity=3.43e-07  loglik=7.98e-08  mu=1.20e-03  alpha=1.54e-01  gamma=3.30e-07  intensity_e2e=1.52e-01  loglik_e2e=4.84e-05  mu_e2e=1.34e-02  alpha_e2e=4.14e-01  gamma_e2e=6.81e-03
+[52b7bbf] N=1000000 seed=0 shift=100000 (T=8.081e+05, sim 0s): worst over 10 epochs  intensity=3.49e-07  loglik=1.03e-07  mu=2.05e-03  alpha=7.16e-02  gamma=4.14e-07  intensity_e2e=1.52e-01  loglik_e2e=6.45e-05  mu_e2e=5.03e-03  alpha_e2e=1.84e-01  gamma_e2e=8.08e-03
+[52b7bbf] N=1000000 seed=1 shift=0 (T=7.192e+05, sim 0s): worst over 10 epochs  intensity=2.99e-07  loglik=7.42e-08  mu=1.20e-01  alpha=9.50e-02  gamma=2.90e-07  intensity_e2e=1.38e-01  loglik_e2e=5.12e-05  mu_e2e=2.20e-01  alpha_e2e=1.35e+00  gamma_e2e=8.45e-03
+[52b7bbf] N=1000000 seed=1 shift=100000 (T=8.192e+05, sim 0s): worst over 10 epochs  intensity=2.97e-07  loglik=9.51e-08  mu=2.40e-03  alpha=8.49e-02  gamma=2.63e-07  intensity_e2e=1.39e-01  loglik_e2e=6.91e-05  mu_e2e=7.34e-02  alpha_e2e=1.86e+00  gamma_e2e=9.57e-03
+[52b7bbf] N=1000000 seed=2 shift=0 (T=7.054e+05, sim 0s): worst over 10 epochs  intensity=3.29e-07  loglik=7.15e-08  mu=4.82e-04  alpha=3.39e+00  gamma=3.26e-07  intensity_e2e=1.46e-01  loglik_e2e=5.76e-05  mu_e2e=5.43e-03  alpha_e2e=1.49e+00  gamma_e2e=1.14e-02
+[52b7bbf] N=1000000 seed=2 shift=100000 (T=8.054e+05, sim 0s): worst over 10 epochs  intensity=3.26e-07  loglik=9.49e-08  mu=9.76e-04  alpha=4.11e-01  gamma=4.04e-07  intensity_e2e=1.46e-01  loglik_e2e=7.39e-05  mu_e2e=2.27e-02  alpha_e2e=1.98e+00  gamma_e2e=1.20e-02
+[52b7bbf] N=1000000 seed=3 shift=0 (T=7.11e+05, sim 0s): worst over 10 epochs  intensity=3.13e-07  loglik=7.16e-08  mu=9.33e-04  alpha=3.74e-02  gamma=3.84e-07  intensity_e2e=1.44e-01  loglik_e2e=5.37e-05  mu_e2e=9.00e-03  alpha_e2e=2.23e-01  gamma_e2e=7.23e-03
+[52b7bbf] N=1000000 seed=3 shift=100000 (T=8.11e+05, sim 0s): worst over 10 epochs  intensity=3.44e-07  loglik=5.75e-08  mu=2.81e-03  alpha=7.62e-02  gamma=2.60e-07  intensity_e2e=1.47e-01  loglik_e2e=7.07e-05  mu_e2e=4.22e-02  alpha_e2e=8.71e-01  gamma_e2e=8.42e-03
+[52b7bbf] N=1000000 seed=4 shift=0 (T=6.875e+05, sim 0s): worst over 10 epochs  intensity=3.36e-07  loglik=7.18e-08  mu=1.05e-03  alpha=6.11e-02  gamma=4.64e-07  intensity_e2e=1.39e-01  loglik_e2e=4.79e-05  mu_e2e=3.72e-03  alpha_e2e=1.84e-01  gamma_e2e=6.92e-03
+[52b7bbf] N=1000000 seed=4 shift=100000 (T=7.875e+05, sim 0s): worst over 10 epochs  intensity=3.38e-07  loglik=6.95e-08  mu=9.93e-04  alpha=8.12e-02  gamma=4.63e-07  intensity_e2e=1.39e-01  loglik_e2e=6.91e-05  mu_e2e=1.17e-02  alpha_e2e=3.34e-01  gamma_e2e=8.82e-03
+SUMMARY worst max-rel error over seeds x epochs (bounds: intensity 1e-5, gradients 1e-4).
+  plain columns: reference on the float32-rounded times the library receives (library arithmetic only);
+  *_e2e columns: reference on the exact float64 times (adds float32 storage of absolute times).
+  N=100 shift=0                intensity=2.11e-07  loglik=1.63e-07  mu=3.07e-04  alpha=5.76e-03  gamma=2.81e-06  intensity_e2e=8.37e-06  loglik_e2e=1.85e-07  mu_e2e=5.61e-04  alpha_e2e=1.10e-01  gamma_e2e=1.11e-04
+  N=100 shift=100000           intensity=2.36e-07  loglik=1.30e-07  mu=2.61e-07  alpha=8.10e-04  gamma=3.30e-06  intensity_e2e=1.27e-02  loglik_e2e=1.18e-06  mu_e2e=1.88e-06  alpha_e2e=2.66e+01  gamma_e2e=9.13e-02
+  N=1000 shift=0               intensity=2.33e-07  loglik=1.71e-07  mu=2.66e-03  alpha=2.72e-02  gamma=4.49e-07  intensity_e2e=1.26e-04  loglik_e2e=2.01e-07  mu_e2e=3.44e-03  alpha_e2e=1.96e-01  gamma_e2e=2.03e-05
+  N=1000 shift=100000          intensity=2.43e-07  loglik=1.65e-07  mu=2.79e-07  alpha=7.26e-03  gamma=3.87e-07  intensity_e2e=1.63e-02  loglik_e2e=3.73e-06  mu_e2e=5.29e-06  alpha_e2e=9.84e+00  gamma_e2e=2.78e-03
+  N=10000 shift=0              intensity=2.70e-07  loglik=1.45e-07  mu=1.75e-03  alpha=9.80e-03  gamma=3.89e-07  intensity_e2e=1.01e-03  loglik_e2e=7.32e-07  mu_e2e=1.62e-02  alpha_e2e=1.10e+00  gamma_e2e=5.71e-05
+  N=10000 shift=100000         intensity=2.71e-07  loglik=1.22e-07  mu=2.59e-07  alpha=1.85e-02  gamma=5.22e-07  intensity_e2e=1.63e-02  loglik_e2e=5.45e-06  mu_e2e=1.82e-05  alpha_e2e=2.72e+00  gamma_e2e=1.22e-03
+  N=100000 shift=0             intensity=2.97e-07  loglik=1.36e-07  mu=1.16e-03  alpha=5.61e+00  gamma=2.87e-07  intensity_e2e=1.61e-02  loglik_e2e=1.75e-06  mu_e2e=9.16e-03  alpha_e2e=3.28e+00  gamma_e2e=2.49e-04
+  N=100000 shift=100000        intensity=3.09e-07  loglik=1.59e-07  mu=6.34e-06  alpha=3.66e-01  gamma=2.57e-07  intensity_e2e=3.34e-02  loglik_e2e=1.47e-05  mu_e2e=1.15e-04  alpha_e2e=2.05e+00  gamma_e2e=1.52e-03
+  N=1000000 shift=0            intensity=3.43e-07  loglik=7.98e-08  mu=1.20e-01  alpha=3.39e+00  gamma=4.64e-07  intensity_e2e=1.52e-01  loglik_e2e=5.76e-05  mu_e2e=2.20e-01  alpha_e2e=1.49e+00  gamma_e2e=1.14e-02
+  N=1000000 shift=100000       intensity=3.49e-07  loglik=1.03e-07  mu=2.81e-03  alpha=4.11e-01  gamma=4.63e-07  intensity_e2e=1.52e-01  loglik_e2e=7.39e-05  mu_e2e=7.34e-02  alpha_e2e=1.98e+00  gamma_e2e=1.20e-02
+DONE accuracy 52b7bbf
+=== [accuracy_1e7_52b7bbf] 2026-12-13T16:43:14Z: /opt/venv_52b7bbf/bin/python falsify/hawkes_lib_bench.py --mode accuracy --tag 52b7bbf --out results/52b7bbf_1e7 --cache sim_cache --device cuda --ns 10000000 --seeds 0
+=== [accuracy_1e7_52b7bbf] exit 0 2026-12-13T16:44:23Z
+ "_hawkes_nll_functions": [
+  "Any",
+  "Callable",
+  "HawkesIntegratedExcitation",
+  "HawkesLogSumIntensity",
+  "_compute_alpha_grad",
+  "_compute_elapsed_time_states",
+  "_torch_scan",
+  "torch",
+  "utils"
+ ],
+ "_hawkes_reference_importable": "ModuleNotFoundError(\"No module named 'hawkes.models.hawkes.hawkes_nll_function'\")",
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_gamma": [
+   3
+  ],
+  "_alpha": [
+   3,
+   6,
+   6
+  ],
+  "base_process._mu": [
+   6
+  ]
+ }
+}
+[52b7bbf] N=10000000 seed=0 shift=0 (T=7.07e+06, sim 0s): worst over 10 epochs  intensity=3.66e-07  loglik=1.51e-07  mu=9.47e-03  alpha=1.18e+00  gamma=5.36e-07  intensity_e2e=1.77e+00  loglik_e2e=4.24e-03  mu_e2e=7.64e-01  alpha_e2e=1.76e+02  gamma_e2e=5.66e-01
+[52b7bbf] N=10000000 seed=0 shift=100000 (T=7.17e+06, sim 0s): worst over 10 epochs  intensity=3.90e-07  loglik=1.02e-07  mu=6.87e-03  alpha=4.37e-02  gamma=4.21e-07  intensity_e2e=1.77e+00  loglik_e2e=4.36e-03  mu_e2e=1.66e+00  alpha_e2e=1.51e+01  gamma_e2e=5.71e-01
+SUMMARY worst max-rel error over seeds x epochs (bounds: intensity 1e-5, gradients 1e-4).
+  plain columns: reference on the float32-rounded times the library receives (library arithmetic only);
+  *_e2e columns: reference on the exact float64 times (adds float32 storage of absolute times).
+  N=10000000 shift=0           intensity=3.66e-07  loglik=1.51e-07  mu=9.47e-03  alpha=1.18e+00  gamma=5.36e-07  intensity_e2e=1.77e+00  loglik_e2e=4.24e-03  mu_e2e=7.64e-01  alpha_e2e=1.76e+02  gamma_e2e=5.66e-01
+  N=10000000 shift=100000      intensity=3.90e-07  loglik=1.02e-07  mu=6.87e-03  alpha=4.37e-02  gamma=4.21e-07  intensity_e2e=1.77e+00  loglik_e2e=4.36e-03  mu_e2e=1.66e+00  alpha_e2e=1.51e+01  gamma_e2e=5.71e-01
+DONE accuracy 52b7bbf
+=== [accuracy_52b7bbf_cub] 2026-12-13T16:44:23Z: /opt/venv_52b7bbf/bin/python falsify/hawkes_lib_bench.py --mode accuracy --tag 52b7bbf_cub --out results/52b7bbf_cub --cache sim_cache --device cuda --ns 100,1000,10000,100000,1000000 --scan cub
+=== [accuracy_52b7bbf_cub] exit 0 2026-12-13T16:45:04Z
+[52b7bbf_cub] N=10000 seed=2 shift=0 (T=7099, sim 0s): worst over 10 epochs  intensity=2.41e-07  loglik=8.16e-08  mu=5.22e-04  alpha=5.60e-03  gamma=2.80e-07  intensity_e2e=9.15e-04  loglik_e2e=1.60e-07  mu_e2e=3.29e-03  alpha_e2e=1.09e+00  gamma_e2e=2.22e-05
+[52b7bbf_cub] N=10000 seed=2 shift=100000 (T=1.071e+05, sim 0s): worst over 10 epochs  intensity=2.44e-07  loglik=1.22e-07  mu=2.26e-07  alpha=5.68e-04  gamma=1.99e-07  intensity_e2e=1.56e-02  loglik_e2e=3.40e-06  mu_e2e=1.82e-05  alpha_e2e=9.70e-01  gamma_e2e=1.92e-04
+[52b7bbf_cub] N=10000 seed=3 shift=0 (T=6952, sim 0s): worst over 10 epochs  intensity=2.22e-07  loglik=8.19e-08  mu=1.31e-03  alpha=8.36e-03  gamma=3.31e-07  intensity_e2e=9.84e-04  loglik_e2e=7.32e-07  mu_e2e=1.58e-02  alpha_e2e=5.71e-02  gamma_e2e=5.72e-05
+[52b7bbf_cub] N=10000 seed=3 shift=100000 (T=1.07e+05, sim 0s): worst over 10 epochs  intensity=2.58e-07  loglik=8.64e-08  mu=2.31e-07  alpha=4.66e-03  gamma=3.41e-07  intensity_e2e=1.59e-02  loglik_e2e=3.79e-06  mu_e2e=8.44e-06  alpha_e2e=1.45e+00  gamma_e2e=5.02e-04
+[52b7bbf_cub] N=10000 seed=4 shift=0 (T=6949, sim 0s): worst over 10 epochs  intensity=2.48e-07  loglik=6.83e-08  mu=2.62e-04  alpha=2.55e-03  gamma=2.89e-07  intensity_e2e=1.01e-03  loglik_e2e=2.90e-07  mu_e2e=1.09e-03  alpha_e2e=3.08e-02  gamma_e2e=9.72e-06
+[52b7bbf_cub] N=10000 seed=4 shift=100000 (T=1.069e+05, sim 0s): worst over 10 epochs  intensity=2.79e-07  loglik=1.02e-07  mu=2.19e-07  alpha=1.18e-03  gamma=1.94e-07  intensity_e2e=1.63e-02  loglik_e2e=5.45e-06  mu_e2e=1.44e-05  alpha_e2e=4.92e-01  gamma_e2e=1.22e-03
+[52b7bbf_cub] N=100000 seed=0 shift=0 (T=7.069e+04, sim 0s): worst over 10 epochs  intensity=3.10e-07  loglik=1.32e-07  mu=1.25e-04  alpha=5.73e-03  gamma=2.78e-07  intensity_e2e=1.61e-02  loglik_e2e=7.00e-07  mu_e2e=2.87e-03  alpha_e2e=2.72e-02  gamma_e2e=2.49e-05
+[52b7bbf_cub] N=100000 seed=0 shift=100000 (T=1.707e+05, sim 0s): worst over 10 epochs  intensity=2.72e-07  loglik=1.55e-07  mu=3.90e-06  alpha=1.88e-02  gamma=3.31e-07  intensity_e2e=3.21e-02  loglik_e2e=5.86e-06  mu_e2e=1.16e-04  alpha_e2e=1.01e+00  gamma_e2e=8.65e-04
+[52b7bbf_cub] N=100000 seed=1 shift=0 (T=7.202e+04, sim 0s): worst over 10 epochs  intensity=2.74e-07  loglik=1.12e-07  mu=7.97e-04  alpha=7.13e-03  gamma=2.16e-07  intensity_e2e=1.53e-02  loglik_e2e=1.75e-06  mu_e2e=5.13e-03  alpha_e2e=8.26e-02  gamma_e2e=2.49e-04
+[52b7bbf_cub] N=100000 seed=1 shift=100000 (T=1.72e+05, sim 0s): worst over 10 epochs  intensity=2.74e-07  loglik=8.49e-08  mu=4.25e-06  alpha=4.02e-01  gamma=2.29e-07  intensity_e2e=3.29e-02  loglik_e2e=1.47e-05  mu_e2e=7.60e-05  alpha_e2e=1.46e+00  gamma_e2e=1.52e-03
+[52b7bbf_cub] N=100000 seed=2 shift=0 (T=7.088e+04, sim 0s): worst over 10 epochs  intensity=2.76e-07  loglik=1.21e-07  mu=1.17e-03  alpha=3.16e+00  gamma=2.82e-07  intensity_e2e=1.59e-02  loglik_e2e=4.66e-07  mu_e2e=1.06e-02  alpha_e2e=2.03e+00  gamma_e2e=4.71e-05
+[52b7bbf_cub] N=100000 seed=2 shift=100000 (T=1.709e+05, sim 0s): worst over 10 epochs  intensity=2.70e-07  loglik=1.24e-07  mu=4.39e-06  alpha=6.16e-03  gamma=1.71e-07  intensity_e2e=3.17e-02  loglik_e2e=7.40e-06  mu_e2e=6.79e-05  alpha_e2e=1.38e-01  gamma_e2e=7.12e-04
+[52b7bbf_cub] N=100000 seed=3 shift=0 (T=7.072e+04, sim 0s): worst over 10 epochs  intensity=2.65e-07  loglik=1.22e-07  mu=2.24e-04  alpha=9.14e-03  gamma=2.24e-07  intensity_e2e=1.56e-02  loglik_e2e=7.28e-07  mu_e2e=4.73e-03  alpha_e2e=6.76e-02  gamma_e2e=9.00e-05
+[52b7bbf_cub] N=100000 seed=3 shift=100000 (T=1.707e+05, sim 0s): worst over 10 epochs  intensity=3.10e-07  loglik=7.35e-08  mu=4.12e-06  alpha=6.50e-02  gamma=2.07e-07  intensity_e2e=3.34e-02  loglik_e2e=5.67e-06  mu_e2e=6.00e-05  alpha_e2e=2.04e+00  gamma_e2e=6.02e-04
+[52b7bbf_cub] N=100000 seed=4 shift=0 (T=6.904e+04, sim 0s): worst over 10 epochs  intensity=2.78e-07  loglik=1.36e-07  mu=3.37e-04  alpha=3.52e-03  gamma=2.49e-07  intensity_e2e=1.52e-02  loglik_e2e=7.86e-07  mu_e2e=1.07e-03  alpha_e2e=2.29e-02  gamma_e2e=1.12e-04
+[52b7bbf_cub] N=100000 seed=4 shift=100000 (T=1.69e+05, sim 0s): worst over 10 epochs  intensity=2.72e-07  loglik=8.68e-08  mu=3.33e-06  alpha=1.28e-02  gamma=2.24e-07  intensity_e2e=3.22e-02  loglik_e2e=3.07e-06  mu_e2e=8.72e-05  alpha_e2e=2.55e-01  gamma_e2e=5.02e-04
+[52b7bbf_cub] N=1000000 seed=0 shift=0 (T=7.081e+05, sim 0s): worst over 10 epochs  intensity=3.16e-07  loglik=5.97e-08  mu=3.01e-03  alpha=1.42e-01  gamma=2.46e-07  intensity_e2e=1.52e-01  loglik_e2e=4.84e-05  mu_e2e=1.28e-02  alpha_e2e=4.05e-01  gamma_e2e=6.81e-03
+[52b7bbf_cub] N=1000000 seed=0 shift=100000 (T=8.081e+05, sim 0s): worst over 10 epochs  intensity=3.52e-07  loglik=7.58e-08  mu=1.83e-03  alpha=7.20e-02  gamma=4.38e-07  intensity_e2e=1.52e-01  loglik_e2e=6.45e-05  mu_e2e=5.00e-03  alpha_e2e=1.84e-01  gamma_e2e=8.08e-03
+[52b7bbf_cub] N=1000000 seed=1 shift=0 (T=7.192e+05, sim 0s): worst over 10 epochs  intensity=3.52e-07  loglik=1.03e-07  mu=1.26e-01  alpha=1.05e-01  gamma=2.11e-07  intensity_e2e=1.38e-01  loglik_e2e=5.12e-05  mu_e2e=2.25e-01  alpha_e2e=1.33e+00  gamma_e2e=8.45e-03
+[52b7bbf_cub] N=1000000 seed=1 shift=100000 (T=8.192e+05, sim 0s): worst over 10 epochs  intensity=2.99e-07  loglik=5.82e-08  mu=1.24e-02  alpha=8.94e-02  gamma=3.15e-07  intensity_e2e=1.39e-01  loglik_e2e=6.91e-05  mu_e2e=6.41e-02  alpha_e2e=1.86e+00  gamma_e2e=9.57e-03
+[52b7bbf_cub] N=1000000 seed=2 shift=0 (T=7.054e+05, sim 0s): worst over 10 epochs  intensity=3.14e-07  loglik=3.45e-08  mu=1.10e-03  alpha=6.06e+00  gamma=2.91e-07  intensity_e2e=1.46e-01  loglik_e2e=5.76e-05  mu_e2e=5.89e-03  alpha_e2e=1.39e+00  gamma_e2e=1.14e-02
+[52b7bbf_cub] N=1000000 seed=2 shift=100000 (T=8.054e+05, sim 0s): worst over 10 epochs  intensity=3.18e-07  loglik=1.00e-07  mu=3.62e-04  alpha=3.89e-01  gamma=4.85e-07  intensity_e2e=1.46e-01  loglik_e2e=7.39e-05  mu_e2e=2.35e-02  alpha_e2e=1.96e+00  gamma_e2e=1.20e-02
+[52b7bbf_cub] N=1000000 seed=3 shift=0 (T=7.11e+05, sim 0s): worst over 10 epochs  intensity=3.34e-07  loglik=9.93e-08  mu=7.61e-04  alpha=3.59e-02  gamma=1.90e-07  intensity_e2e=1.44e-01  loglik_e2e=5.37e-05  mu_e2e=9.17e-03  alpha_e2e=2.22e-01  gamma_e2e=7.23e-03
+[52b7bbf_cub] N=1000000 seed=3 shift=100000 (T=8.11e+05, sim 0s): worst over 10 epochs  intensity=3.42e-07  loglik=5.75e-08  mu=4.14e-03  alpha=7.61e-02  gamma=3.04e-07  intensity_e2e=1.47e-01  loglik_e2e=7.07e-05  mu_e2e=4.36e-02  alpha_e2e=8.65e-01  gamma_e2e=8.42e-03
+[52b7bbf_cub] N=1000000 seed=4 shift=0 (T=6.875e+05, sim 0s): worst over 10 epochs  intensity=3.42e-07  loglik=6.97e-08  mu=1.18e-03  alpha=5.86e-02  gamma=4.75e-07  intensity_e2e=1.39e-01  loglik_e2e=4.79e-05  mu_e2e=3.54e-03  alpha_e2e=1.84e-01  gamma_e2e=6.92e-03
+[52b7bbf_cub] N=1000000 seed=4 shift=100000 (T=7.875e+05, sim 0s): worst over 10 epochs  intensity=3.19e-07  loglik=6.97e-08  mu=9.79e-04  alpha=7.53e-02  gamma=3.84e-07  intensity_e2e=1.39e-01  loglik_e2e=6.91e-05  mu_e2e=1.19e-02  alpha_e2e=3.29e-01  gamma_e2e=8.82e-03
+SUMMARY worst max-rel error over seeds x epochs (bounds: intensity 1e-5, gradients 1e-4).
+  plain columns: reference on the float32-rounded times the library receives (library arithmetic only);
+  *_e2e columns: reference on the exact float64 times (adds float32 storage of absolute times).
+  N=100 shift=0                intensity=1.89e-07  loglik=1.45e-07  mu=2.91e-04  alpha=2.57e-03  gamma=2.74e-06  intensity_e2e=8.37e-06  loglik_e2e=1.87e-07  mu_e2e=5.61e-04  alpha_e2e=1.08e-01  gamma_e2e=1.14e-04
+  N=100 shift=100000           intensity=2.01e-07  loglik=1.30e-07  mu=2.61e-07  alpha=1.52e-03  gamma=3.63e-06  intensity_e2e=1.27e-02  loglik_e2e=1.18e-06  mu_e2e=1.88e-06  alpha_e2e=2.66e+01  gamma_e2e=9.13e-02
+  N=1000 shift=0               intensity=2.55e-07  loglik=1.70e-07  mu=2.66e-03  alpha=6.45e-03  gamma=4.41e-07  intensity_e2e=1.26e-04  loglik_e2e=1.85e-07  mu_e2e=2.90e-03  alpha_e2e=1.81e-01  gamma_e2e=2.02e-05
+  N=1000 shift=100000          intensity=2.46e-07  loglik=1.65e-07  mu=2.79e-07  alpha=1.87e-03  gamma=3.23e-07  intensity_e2e=1.63e-02  loglik_e2e=3.73e-06  mu_e2e=5.29e-06  alpha_e2e=9.85e+00  gamma_e2e=2.78e-03
+  N=10000 shift=0              intensity=2.48e-07  loglik=1.20e-07  mu=1.31e-03  alpha=8.36e-03  gamma=3.31e-07  intensity_e2e=1.01e-03  loglik_e2e=7.32e-07  mu_e2e=1.58e-02  alpha_e2e=1.09e+00  gamma_e2e=5.72e-05
+  N=10000 shift=100000         intensity=2.79e-07  loglik=1.22e-07  mu=3.06e-07  alpha=3.15e-02  gamma=3.41e-07  intensity_e2e=1.63e-02  loglik_e2e=5.45e-06  mu_e2e=1.82e-05  alpha_e2e=2.72e+00  gamma_e2e=1.22e-03
+  N=100000 shift=0             intensity=3.10e-07  loglik=1.36e-07  mu=1.17e-03  alpha=3.16e+00  gamma=2.82e-07  intensity_e2e=1.61e-02  loglik_e2e=1.75e-06  mu_e2e=1.06e-02  alpha_e2e=2.03e+00  gamma_e2e=2.49e-04
+  N=100000 shift=100000        intensity=3.10e-07  loglik=1.55e-07  mu=4.39e-06  alpha=4.02e-01  gamma=3.31e-07  intensity_e2e=3.34e-02  loglik_e2e=1.47e-05  mu_e2e=1.16e-04  alpha_e2e=2.04e+00  gamma_e2e=1.52e-03
+  N=1000000 shift=0            intensity=3.52e-07  loglik=1.03e-07  mu=1.26e-01  alpha=6.06e+00  gamma=4.75e-07  intensity_e2e=1.52e-01  loglik_e2e=5.76e-05  mu_e2e=2.25e-01  alpha_e2e=1.39e+00  gamma_e2e=1.14e-02
+  N=1000000 shift=100000       intensity=3.52e-07  loglik=1.00e-07  mu=1.24e-02  alpha=3.89e-01  gamma=4.85e-07  intensity_e2e=1.52e-01  loglik_e2e=7.39e-05  mu_e2e=6.41e-02  alpha_e2e=1.96e+00  gamma_e2e=1.20e-02
+DONE accuracy 52b7bbf_cub
+=== [timing_7ec4349] 2026-12-13T16:45:04Z: /opt/venv_7ec4349/bin/python falsify/hawkes_lib_bench.py --mode timing --tag 7ec4349 --out results/7ec4349 --cache sim_cache --ns 32768,65536,131072,262144,524288
+=== [timing_7ec4349] exit 0 2026-12-13T16:55:55Z
+   6
+  ],
+  "base_process._mu": [
+   6
+  ]
+ }
+}
+
+== N=32768 M=1000 K=3: simulated in 0s (0 = cached), T=2943.0
+  lib_manual_gpu_default       median 0.0233 s/epoch over 20 epochs (min 0.0232, max 0.0237), peak GPU 2.07 GiB
+  lib_autograd_gpu             median 0.0948 s/epoch over 20 epochs (min 0.0947, max 0.0950), peak GPU 3.72 GiB
+  numba_seq_1thread            median 1.5863 s/epoch over 3 epochs (min 1.5853, max 1.5870)
+  numba_parallel_allthreads    median 0.2059 s/epoch over 3 epochs (min 0.1850, max 0.2067)
+  authors_python_loop_cpu_1thread median 10.4392 s/epoch over 1 epochs (min 10.4392, max 10.4392)
+
+== N=65536 M=1000 K=3: simulated in 1s (0 = cached), T=5830.4
+  lib_manual_gpu_default       median 0.0433 s/epoch over 20 epochs (min 0.0431, max 0.0438), peak GPU 4.05 GiB
+  lib_autograd_gpu             median 0.1899 s/epoch over 20 epochs (min 0.1897, max 0.1912), peak GPU 7.38 GiB
+  numba_seq_1thread            median 3.2085 s/epoch over 3 epochs (min 3.2046, max 3.2098)
+  numba_parallel_allthreads    median 0.3951 s/epoch over 3 epochs (min 0.3909, max 0.3951)
+  authors_python_loop_cpu_1thread median 20.0161 s/epoch over 1 epochs (min 20.0161, max 20.0161)
+
+== N=131072 M=1000 K=3: simulated in 2s (0 = cached), T=11703.2
+  lib_manual_gpu_default       median 0.0867 s/epoch over 20 epochs (min 0.0862, max 0.0876), peak GPU 8.02 GiB
+  lib_autograd_gpu             median 0.3915 s/epoch over 20 epochs (min 0.3913, max 0.3919), peak GPU 14.71 GiB
+  numba_seq_1thread            median 6.5038 s/epoch over 3 epochs (min 6.5028, max 6.5044)
+  numba_parallel_allthreads    median 0.8026 s/epoch over 3 epochs (min 0.8021, max 0.8044)
+
+== N=262144 M=1000 K=3: simulated in 3s (0 = cached), T=23439.8
+  lib_manual_gpu_default       median 0.1877 s/epoch over 20 epochs (min 0.1843, max 0.1905), peak GPU 15.97 GiB
+  lib_autograd_gpu             median 0.8922 s/epoch over 20 epochs (min 0.8892, max 0.8936), peak GPU 29.38 GiB
+  numba_seq_1thread            median 12.9731 s/epoch over 3 epochs (min 12.9666, max 12.9789)
+  numba_parallel_allthreads    median 1.5643 s/epoch over 3 epochs (min 1.5626, max 1.5699)
+
+== N=524288 M=1000 K=3: simulated in 7s (0 = cached), T=46805.3
+  lib_manual_gpu_default       median 0.4045 s/epoch over 20 epochs (min 0.4022, max 0.4075), peak GPU 31.86 GiB
+  lib_autograd_gpu             median 2.2876 s/epoch over 20 epochs (min 2.2848, max 2.2898), peak GPU 58.70 GiB
+  numba_seq_1thread            median 26.0586 s/epoch over 3 epochs (min 26.0098, max 26.1224)
+  numba_parallel_allthreads    median 3.1227 s/epoch over 3 epochs (min 3.1085, max 3.1603)
+DONE timing 7ec4349
+=== [timing_52b7bbf] 2026-12-13T16:55:55Z: /opt/venv_52b7bbf/bin/python falsify/hawkes_lib_bench.py --mode timing --tag 52b7bbf --out results/52b7bbf --cache sim_cache --ns 32768,65536,131072,262144,524288 --scans blelloch,cub
+=== [timing_52b7bbf] exit 0 2026-12-13T17:06:26Z
+ }
+}
+
+== N=32768 M=1000 K=3: simulated in 0s (0 = cached), T=2943.0
+  lib_manual_gpu_blelloch      median 0.0184 s/epoch over 20 epochs (min 0.0184, max 0.0186), peak GPU 1.80 GiB
+  lib_manual_gpu_cub           median 0.0096 s/epoch over 20 epochs (min 0.0095, max 0.0099), peak GPU 1.62 GiB
+  lib_autograd_gpu             median 0.0939 s/epoch over 20 epochs (min 0.0939, max 0.0940), peak GPU 3.72 GiB
+  numba_seq_1thread            median 1.5723 s/epoch over 3 epochs (min 1.5701, max 1.5734)
+  numba_parallel_allthreads    median 0.1957 s/epoch over 3 epochs (min 0.1896, max 0.1980)
+  authors_python_loop_cpu_1thread median 9.5331 s/epoch over 1 epochs (min 9.5331, max 9.5331)
+
+== N=65536 M=1000 K=3: simulated in 0s (0 = cached), T=5830.4
+  lib_manual_gpu_blelloch      median 0.0342 s/epoch over 20 epochs (min 0.0340, max 0.0345), peak GPU 3.54 GiB
+  lib_manual_gpu_cub           median 0.0182 s/epoch over 20 epochs (min 0.0180, max 0.0184), peak GPU 3.18 GiB
+  lib_autograd_gpu             median 0.1892 s/epoch over 20 epochs (min 0.1890, max 0.1893), peak GPU 7.38 GiB
+  numba_seq_1thread            median 3.1980 s/epoch over 3 epochs (min 3.1969, max 3.1988)
+  numba_parallel_allthreads    median 0.3484 s/epoch over 3 epochs (min 0.3479, max 0.3498)
+  authors_python_loop_cpu_1thread median 19.3454 s/epoch over 1 epochs (min 19.3454, max 19.3454)
+
+== N=131072 M=1000 K=3: simulated in 0s (0 = cached), T=11703.2
+  lib_manual_gpu_blelloch      median 0.0700 s/epoch over 20 epochs (min 0.0694, max 0.0707), peak GPU 7.03 GiB
+  lib_manual_gpu_cub           median 0.0373 s/epoch over 20 epochs (min 0.0371, max 0.0376), peak GPU 6.30 GiB
+  lib_autograd_gpu             median 0.3894 s/epoch over 20 epochs (min 0.3889, max 0.3898), peak GPU 14.71 GiB
+  numba_seq_1thread            median 6.4791 s/epoch over 3 epochs (min 6.4786, max 6.4931)
+  numba_parallel_allthreads    median 0.7043 s/epoch over 3 epochs (min 0.7032, max 0.7052)
+
+== N=262144 M=1000 K=3: simulated in 0s (0 = cached), T=23439.8
+  lib_manual_gpu_blelloch      median 0.1582 s/epoch over 20 epochs (min 0.1543, max 0.1612), peak GPU 14.00 GiB
+  lib_manual_gpu_cub           median 0.0854 s/epoch over 20 epochs (min 0.0850, max 0.0861), peak GPU 12.54 GiB
+  lib_autograd_gpu             median 0.8896 s/epoch over 20 epochs (min 0.8868, max 0.8910), peak GPU 29.38 GiB
+  numba_seq_1thread            median 12.9337 s/epoch over 3 epochs (min 12.9330, max 12.9374)
+  numba_parallel_allthreads    median 1.3837 s/epoch over 3 epochs (min 1.3831, max 1.3844)
+
+== N=524288 M=1000 K=3: simulated in 0s (0 = cached), T=46805.3
+  lib_manual_gpu_blelloch      median 0.3576 s/epoch over 20 epochs (min 0.3533, max 0.3614), peak GPU 27.93 GiB
+  lib_manual_gpu_cub           median 0.1714 s/epoch over 20 epochs (min 0.1704, max 0.1723), peak GPU 25.02 GiB
+  lib_autograd_gpu             median 2.2834 s/epoch over 20 epochs (min 2.2818, max 2.2848), peak GPU 58.70 GiB
+  numba_seq_1thread            median 26.1713 s/epoch over 3 epochs (min 26.0373, max 26.1973)
+  numba_parallel_allthreads    median 3.0772 s/epoch over 3 epochs (min 3.0747, max 3.1120)
+DONE timing 52b7bbf
+=== [memory_7ec4349] 2026-12-13T17:06:26Z: /opt/venv_7ec4349/bin/python falsify/hawkes_lib_bench.py --mode memory --tag 7ec4349 --out results/7ec4349 --cache sim_cache --ns 16777216,33554432
+=== [memory_7ec4349] exit 0 2026-12-13T17:17:17Z
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 299, in time_library
+    nll = nll_fn()
+          ^^^^^^^^
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 290, in nll_fn
+    return model.nll(seq, batch_size=batch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/hawkes_base.py", line 361, in nll
+    mu_at_events = self.mu_at_events(seq.ti, seq.mi)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/hawkes_base.py", line 115, in mu_at_events
+    mu = self.base_process.mu(t)  # Shape [N, M]
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/poisson/poisson.py", line 106, in mu
+    return base_intensity * active_mask.float()
+           ~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 62.50 GiB. GPU 0 has a total capacity of 139.81 GiB of which 60.87 GiB is free. Process 1 has 78.93 GiB memory in use. Of the allocated memory 78.32 GiB is allocated by PyTorch, and 6.54 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+
+== N=33554432: simulated in 427s (0 = cached)
+  FAILED OutOfMemoryError('CUDA out of memory. Tried to allocate 125.00 GiB. GPU 0 has a total capacity of 139.81 GiB of which 107.55 GiB is free. Process 1 has 32.26 GiB memory in use. Of the allocated memory 31.64 GiB is allocated by PyTorch, and 22.54 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)')
+Traceback (most recent call last):
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 428, in memory
+    ts, peak, loss = time_library(seq, M, K, np.full(M, 0.05), to_lib(alpha0), np.array([0.5, 1.5, 4.0]),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 299, in time_library
+    nll = nll_fn()
+          ^^^^^^^^
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 290, in nll_fn
+    return model.nll(seq, batch_size=batch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/hawkes_base.py", line 361, in nll
+    mu_at_events = self.mu_at_events(seq.ti, seq.mi)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/hawkes_base.py", line 115, in mu_at_events
+    mu = self.base_process.mu(t)  # Shape [N, M]
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/poisson/poisson.py", line 106, in mu
+    return base_intensity * active_mask.float()
+                            ^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 125.00 GiB. GPU 0 has a total capacity of 139.81 GiB of which 107.55 GiB is free. Process 1 has 32.26 GiB memory in use. Of the allocated memory 31.64 GiB is allocated by PyTorch, and 22.54 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+DONE memory 7ec4349
+=== [memory_52b7bbf_cub] 2026-12-13T17:17:17Z: /opt/venv_52b7bbf/bin/python falsify/hawkes_lib_bench.py --mode memory --tag 52b7bbf_cub --out results/52b7bbf_cub --cache sim_cache --ns 16777216,33554432 --scan cub
+=== [memory_52b7bbf_cub] exit 0 2026-12-13T17:18:11Z
+ ],
+ "_hawkes_nll_functions": [
+  "Any",
+  "Callable",
+  "HawkesIntegratedExcitation",
+  "HawkesLogSumIntensity",
+  "_compute_alpha_grad",
+  "_compute_elapsed_time_states",
+  "_torch_scan",
+  "torch",
+  "utils"
+ ],
+ "_hawkes_reference_importable": "ModuleNotFoundError(\"No module named 'hawkes.models.hawkes.hawkes_nll_function'\")",
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_gamma": [
+   3
+  ],
+  "_alpha": [
+   3,
+   6,
+   6
+  ],
+  "base_process._mu": [
+   6
+  ]
+ }
+}
+
+== N=16777216: simulated in 0s (0 = cached)
+  lib_manual_gpu batch 524288: epochs ['5.45', '5.38', '5.38'] s, peak 25.53 GiB, nll 139.1526
+
+== N=33554432: simulated in 0s (0 = cached)
+  lib_manual_gpu batch 524288: epochs ['10.77', '10.76', '10.75'] s, peak 26.05 GiB, nll 139.1483
+DONE memory 52b7bbf_cub
+Sun Dec 13 17:18:11 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 620.70.10              KMD Version: 620.70.10     CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA H200                    On  |   00000000:73:00.0 Off |                    0 |
+| N/A   44C    P0            241W /  700W |       4MiB / 143771MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+=== end 2026-12-13T17:18:11Z

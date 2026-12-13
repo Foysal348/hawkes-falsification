@@ -1,0 +1,14 @@
+N=300 M=5 K=3 vs float64 autograd (O(N^2)): {'L': '3.2e-16', 'lam': '3.7e-16', 'mu': '2.1e-16', 'alpha': '2.9e-16', 'gamma': '2.2e-15'}
+   finite differences: max rel err 2.6e-08
+   multicore vs sequential (float64): max rel 5.2e-15
+   time shift +1e6 (float64): max rel change 1.5e-10
+N=1500 M=10 K=3 vs float64 autograd (O(N^2)): {'L': '1.4e-16', 'lam': '4.3e-16', 'mu': '1.2e-16', 'alpha': '1.8e-16', 'gamma': '1.4e-15'}
+   finite differences: max rel err 1.2e-07
+   multicore vs sequential (float64): max rel 4.0e-16
+   time shift +1e6 (float64): max rel change 2.7e-11
+N=800 M=40 K=2 vs float64 autograd (O(N^2)): {'L': '5.6e-16', 'lam': '4.2e-16', 'mu': '1.7e-16', 'alpha': '2.5e-16', 'gamma': '5.6e-16'}
+   finite differences: max rel err 2.2e-08
+   multicore vs sequential (float64): max rel 4.3e-16
+   time shift +1e6 (float64): max rel change 1.8e-11
+N=1e5 float32 vs float64: gamma grad max rel 9.3e-06, intensity max rel 2.3e-07
+ALL CHECKS PASSED

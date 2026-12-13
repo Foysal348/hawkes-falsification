@@ -1,0 +1,103 @@
+ENV {"tag": "7ec4349", "torch": "2.7.1+cu128", "cuda": "12.8", "python": "3.12.3", "gpu": "NVIDIA H200", "device": "cuda", "cpu": "x86_64", "threads": 16, "numba_threads": 16}
+{
+ "env": {
+  "tag": "7ec4349",
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "python": "3.12.3",
+  "gpu": "NVIDIA H200",
+  "device": "cuda",
+  "cpu": "x86_64",
+  "threads": 16,
+  "numba_threads": 16
+ },
+ "hawkes_file": "/opt/src_7ec4349/src/hawkes/__init__.py",
+ "Hawkes.__init__": "(self, gamma: torch.Tensor, gamma_param: bool, base_process: hawkes.models.poisson.poisson_base.PoissonBase, alpha_init: torch.Tensor | float | None = None, penalization: hawkes.models.hawkes.hawkes_base.HawkesPenalty = HawkesPenalty(alpha=None, gamma=None, penalize_alpha_diag=True), transformation=Transformation(forward=<built-in function softplus>, inverse=<function _softplus_inv at 0x2aedb52b40e0>), runtime_config=RuntimeConfig(deterministic_sim=False, profile_mem_iters=0, profile_mem_entries=100000, check_grad_epsilon=False, detect_anomalies=False, use_autograd_gradients=False, intensity_implementation='parallel', prefix_scan_implementation='blelloch'), device: str | None = None)",
+ "Hawkes.nll": "(self, seq: hawkes.utils.utils.EventSequence, batch_size: int | None = None)",
+ "Hawkes.fit": "(self, seq: hawkes.utils.utils.EventSequence, fit_config=FitConfig(num_steps=1000, batch_size=None, monitor_interval=100, learning_rate=0.01)) -> list[float]",
+ "Hawkes.intensity_states": "(self, seq: hawkes.utils.utils.EventSequence, bounds: tuple[int, int] | None = None, prev_state: torch.Tensor | None = None, next_state: bool = False, full_states: bool = True)",
+ "Hawkes.intensity_at_events": "(self, seq: hawkes.utils.utils.EventSequence, states: torch.Tensor, full_intensity: bool = True)",
+ "Hawkes.simulate": "(self, max_events: int = 1000)",
+ "RuntimeConfig_fields": [
+  "deterministic_sim",
+  "profile_mem_iters",
+  "profile_mem_entries",
+  "check_grad_epsilon",
+  "detect_anomalies",
+  "use_autograd_gradients",
+  "intensity_implementation",
+  "prefix_scan_implementation"
+ ],
+ "FitConfig_fields": [
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate"
+ ],
+ "_hawkes_nll_functions": [
+  "Any",
+  "Callable",
+  "HawkesIntegratedExcitation",
+  "HawkesLogSumIntensity",
+  "_compute_alpha_grad",
+  "_compute_gamma_grad",
+  "_torch_scan",
+  "config",
+  "math",
+  "torch",
+  "utils"
+ ],
+ "_hawkes_reference_importable": "ModuleNotFoundError(\"No module named 'hawkes.models.hawkes.hawkes_nll_function'\")",
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_gamma": [
+   3
+  ],
+  "_alpha": [
+   3,
+   6,
+   6
+  ],
+  "base_process._mu": [
+   6
+  ]
+ }
+}
+
+== N=32768 M=1000 K=3: simulated in 0s (0 = cached), T=2943.0
+  lib_manual_gpu_default       median 0.0233 s/epoch over 20 epochs (min 0.0232, max 0.0237), peak GPU 2.07 GiB
+  lib_autograd_gpu             median 0.0948 s/epoch over 20 epochs (min 0.0947, max 0.0950), peak GPU 3.72 GiB
+  numba_seq_1thread            median 1.5863 s/epoch over 3 epochs (min 1.5853, max 1.5870)
+  numba_parallel_allthreads    median 0.2059 s/epoch over 3 epochs (min 0.1850, max 0.2067)
+  authors_python_loop_cpu_1thread median 10.4392 s/epoch over 1 epochs (min 10.4392, max 10.4392)
+
+== N=65536 M=1000 K=3: simulated in 1s (0 = cached), T=5830.4
+  lib_manual_gpu_default       median 0.0433 s/epoch over 20 epochs (min 0.0431, max 0.0438), peak GPU 4.05 GiB
+  lib_autograd_gpu             median 0.1899 s/epoch over 20 epochs (min 0.1897, max 0.1912), peak GPU 7.38 GiB
+  numba_seq_1thread            median 3.2085 s/epoch over 3 epochs (min 3.2046, max 3.2098)
+  numba_parallel_allthreads    median 0.3951 s/epoch over 3 epochs (min 0.3909, max 0.3951)
+  authors_python_loop_cpu_1thread median 20.0161 s/epoch over 1 epochs (min 20.0161, max 20.0161)
+
+== N=131072 M=1000 K=3: simulated in 2s (0 = cached), T=11703.2
+  lib_manual_gpu_default       median 0.0867 s/epoch over 20 epochs (min 0.0862, max 0.0876), peak GPU 8.02 GiB
+  lib_autograd_gpu             median 0.3915 s/epoch over 20 epochs (min 0.3913, max 0.3919), peak GPU 14.71 GiB
+  numba_seq_1thread            median 6.5038 s/epoch over 3 epochs (min 6.5028, max 6.5044)
+  numba_parallel_allthreads    median 0.8026 s/epoch over 3 epochs (min 0.8021, max 0.8044)
+
+== N=262144 M=1000 K=3: simulated in 3s (0 = cached), T=23439.8
+  lib_manual_gpu_default       median 0.1877 s/epoch over 20 epochs (min 0.1843, max 0.1905), peak GPU 15.97 GiB
+  lib_autograd_gpu             median 0.8922 s/epoch over 20 epochs (min 0.8892, max 0.8936), peak GPU 29.38 GiB
+  numba_seq_1thread            median 12.9731 s/epoch over 3 epochs (min 12.9666, max 12.9789)
+  numba_parallel_allthreads    median 1.5643 s/epoch over 3 epochs (min 1.5626, max 1.5699)
+
+== N=524288 M=1000 K=3: simulated in 7s (0 = cached), T=46805.3
+  lib_manual_gpu_default       median 0.4045 s/epoch over 20 epochs (min 0.4022, max 0.4075), peak GPU 31.86 GiB
+  lib_autograd_gpu             median 2.2876 s/epoch over 20 epochs (min 2.2848, max 2.2898), peak GPU 58.70 GiB
+  numba_seq_1thread            median 26.0586 s/epoch over 3 epochs (min 26.0098, max 26.1224)
+  numba_parallel_allthreads    median 3.1227 s/epoch over 3 epochs (min 3.1085, max 3.1603)
+DONE timing 7ec4349

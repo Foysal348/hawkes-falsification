@@ -1,0 +1,117 @@
+ENV {"tag": "7ec4349", "torch": "2.7.1+cu128", "cuda": "12.8", "python": "3.12.3", "gpu": "NVIDIA H200", "device": "cuda", "cpu": "x86_64", "threads": 16, "numba_threads": 16}
+{
+ "env": {
+  "tag": "7ec4349",
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "python": "3.12.3",
+  "gpu": "NVIDIA H200",
+  "device": "cuda",
+  "cpu": "x86_64",
+  "threads": 16,
+  "numba_threads": 16
+ },
+ "hawkes_file": "/opt/src_7ec4349/src/hawkes/__init__.py",
+ "Hawkes.__init__": "(self, gamma: torch.Tensor, gamma_param: bool, base_process: hawkes.models.poisson.poisson_base.PoissonBase, alpha_init: torch.Tensor | float | None = None, penalization: hawkes.models.hawkes.hawkes_base.HawkesPenalty = HawkesPenalty(alpha=None, gamma=None, penalize_alpha_diag=True), transformation=Transformation(forward=<built-in function softplus>, inverse=<function _softplus_inv at 0x2b31326b40e0>), runtime_config=RuntimeConfig(deterministic_sim=False, profile_mem_iters=0, profile_mem_entries=100000, check_grad_epsilon=False, detect_anomalies=False, use_autograd_gradients=False, intensity_implementation='parallel', prefix_scan_implementation='blelloch'), device: str | None = None)",
+ "Hawkes.nll": "(self, seq: hawkes.utils.utils.EventSequence, batch_size: int | None = None)",
+ "Hawkes.fit": "(self, seq: hawkes.utils.utils.EventSequence, fit_config=FitConfig(num_steps=1000, batch_size=None, monitor_interval=100, learning_rate=0.01)) -> list[float]",
+ "Hawkes.intensity_states": "(self, seq: hawkes.utils.utils.EventSequence, bounds: tuple[int, int] | None = None, prev_state: torch.Tensor | None = None, next_state: bool = False, full_states: bool = True)",
+ "Hawkes.intensity_at_events": "(self, seq: hawkes.utils.utils.EventSequence, states: torch.Tensor, full_intensity: bool = True)",
+ "Hawkes.simulate": "(self, max_events: int = 1000)",
+ "RuntimeConfig_fields": [
+  "deterministic_sim",
+  "profile_mem_iters",
+  "profile_mem_entries",
+  "check_grad_epsilon",
+  "detect_anomalies",
+  "use_autograd_gradients",
+  "intensity_implementation",
+  "prefix_scan_implementation"
+ ],
+ "FitConfig_fields": [
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate"
+ ],
+ "_hawkes_nll_functions": [
+  "Any",
+  "Callable",
+  "HawkesIntegratedExcitation",
+  "HawkesLogSumIntensity",
+  "_compute_alpha_grad",
+  "_compute_gamma_grad",
+  "_torch_scan",
+  "config",
+  "math",
+  "torch",
+  "utils"
+ ],
+ "_hawkes_reference_importable": "ModuleNotFoundError(\"No module named 'hawkes.models.hawkes.hawkes_nll_function'\")",
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_gamma": [
+   3
+  ],
+  "_alpha": [
+   3,
+   6,
+   6
+  ],
+  "base_process._mu": [
+   6
+  ]
+ }
+}
+
+== N=16777216: simulated in 219s (0 = cached)
+  FAILED OutOfMemoryError('CUDA out of memory. Tried to allocate 62.50 GiB. GPU 0 has a total capacity of 139.81 GiB of which 60.87 GiB is free. Process 1 has 78.93 GiB memory in use. Of the allocated memory 78.32 GiB is allocated by PyTorch, and 6.54 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)')
+Traceback (most recent call last):
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 428, in memory
+    ts, peak, loss = time_library(seq, M, K, np.full(M, 0.05), to_lib(alpha0), np.array([0.5, 1.5, 4.0]),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 299, in time_library
+    nll = nll_fn()
+          ^^^^^^^^
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 290, in nll_fn
+    return model.nll(seq, batch_size=batch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/hawkes_base.py", line 361, in nll
+    mu_at_events = self.mu_at_events(seq.ti, seq.mi)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/hawkes_base.py", line 115, in mu_at_events
+    mu = self.base_process.mu(t)  # Shape [N, M]
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/poisson/poisson.py", line 106, in mu
+    return base_intensity * active_mask.float()
+           ~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 62.50 GiB. GPU 0 has a total capacity of 139.81 GiB of which 60.87 GiB is free. Process 1 has 78.93 GiB memory in use. Of the allocated memory 78.32 GiB is allocated by PyTorch, and 6.54 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+
+== N=33554432: simulated in 427s (0 = cached)
+  FAILED OutOfMemoryError('CUDA out of memory. Tried to allocate 125.00 GiB. GPU 0 has a total capacity of 139.81 GiB of which 107.55 GiB is free. Process 1 has 32.26 GiB memory in use. Of the allocated memory 31.64 GiB is allocated by PyTorch, and 22.54 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)')
+Traceback (most recent call last):
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 428, in memory
+    ts, peak, loss = time_library(seq, M, K, np.full(M, 0.05), to_lib(alpha0), np.array([0.5, 1.5, 4.0]),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 299, in time_library
+    nll = nll_fn()
+          ^^^^^^^^
+  File "/root/hawkes/falsify/hawkes_lib_bench.py", line 290, in nll_fn
+    return model.nll(seq, batch_size=batch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/hawkes_base.py", line 361, in nll
+    mu_at_events = self.mu_at_events(seq.ti, seq.mi)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/hawkes/hawkes_base.py", line 115, in mu_at_events
+    mu = self.base_process.mu(t)  # Shape [N, M]
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/src_7ec4349/src/hawkes/models/poisson/poisson.py", line 106, in mu
+    return base_intensity * active_mask.float()
+                            ^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 125.00 GiB. GPU 0 has a total capacity of 139.81 GiB of which 107.55 GiB is free. Process 1 has 32.26 GiB memory in use. Of the allocated memory 31.64 GiB is allocated by PyTorch, and 22.54 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+DONE memory 7ec4349

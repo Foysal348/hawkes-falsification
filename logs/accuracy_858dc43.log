@@ -1,0 +1,132 @@
+ENV {"tag": "858dc43", "torch": "2.7.1+cu128", "cuda": "12.8", "python": "3.12.3", "gpu": "NVIDIA H200", "device": "cuda", "cpu": "x86_64", "threads": 16, "numba_threads": 16}
+{
+ "env": {
+  "tag": "858dc43",
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "python": "3.12.3",
+  "gpu": "NVIDIA H200",
+  "device": "cuda",
+  "cpu": "x86_64",
+  "threads": 16,
+  "numba_threads": 16
+ },
+ "hawkes_file": "/opt/src_858dc43/src/hawkes/__init__.py",
+ "Hawkes.__init__": "(self, gamma: torch.Tensor, gamma_param: bool, base_process: hawkes.models.poisson.poisson_base.PoissonBase, alpha_init: torch.Tensor | float | None = None, penalization: hawkes.models.hawkes.hawkes_base.HawkesPenalty = HawkesPenalty(alpha=None, gamma=None, penalize_alpha_diag=True), transformation=Transformation(forward=<built-in function softplus>, inverse=<function _softplus_inv at 0x2b0ef78ac0e0>), runtime_config=RuntimeConfig(deterministic_sim=False, profile_mem_iters=0, profile_mem_entries=100000, check_grad_epsilon=False, detect_anomalies=False, use_autograd_gradients=False, intensity_implementation='parallel', prefix_scan_implementation='blelloch'), device: str | None = None)",
+ "Hawkes.nll": "(self, seq: hawkes.utils.utils.EventSequence, batch_size: int | None = None)",
+ "Hawkes.fit": "(self, seq: hawkes.utils.utils.EventSequence, fit_config=FitConfig(num_steps=1000, batch_size=None, monitor_interval=100, learning_rate=0.01)) -> list[float]",
+ "Hawkes.intensity_states": "(self, seq: hawkes.utils.utils.EventSequence, bounds: tuple[int, int] | None = None, prev_state: torch.Tensor | None = None, next_state: bool = False, full_states: bool = True)",
+ "Hawkes.intensity_at_events": "(self, seq: hawkes.utils.utils.EventSequence, states: torch.Tensor, full_intensity: bool = True)",
+ "Hawkes.simulate": "(self, max_events: int = 1000)",
+ "RuntimeConfig_fields": [
+  "deterministic_sim",
+  "profile_mem_iters",
+  "profile_mem_entries",
+  "check_grad_epsilon",
+  "detect_anomalies",
+  "use_autograd_gradients",
+  "intensity_implementation",
+  "prefix_scan_implementation"
+ ],
+ "FitConfig_fields": [
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate"
+ ],
+ "_hawkes_nll_functions": [
+  "Any",
+  "Callable",
+  "HawkesIntegratedExcitation",
+  "HawkesLogSumIntensity",
+  "_compute_alpha_grad",
+  "_compute_elapsed_time_states",
+  "_torch_scan",
+  "torch",
+  "utils"
+ ],
+ "_hawkes_reference_importable": "ModuleNotFoundError(\"No module named 'hawkes.models.hawkes.hawkes_nll_function'\")",
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_gamma": [
+   3
+  ],
+  "_alpha": [
+   3,
+   6,
+   6
+  ],
+  "base_process._mu": [
+   6
+  ]
+ }
+}
+[858dc43] N=100 seed=0 shift=0 (T=77.55, sim 0s): worst over 10 epochs  intensity=1.59e-07  loglik=1.17e-07  mu=1.95e-04  alpha=1.60e-04  gamma=2.13e-06  intensity_e2e=6.38e-06  loglik_e2e=6.45e-08  mu_e2e=5.61e-04  alpha_e2e=2.64e-03  gamma_e2e=9.97e-05
+[858dc43] N=100 seed=0 shift=100000 (T=1.001e+05, sim 0s): worst over 10 epochs  intensity=1.81e-07  loglik=1.30e-07  mu=1.67e-07  alpha=5.65e-04  gamma=2.01e-06  intensity_e2e=1.09e-02  loglik_e2e=3.88e-07  mu_e2e=1.88e-06  alpha_e2e=9.46e+00  gamma_e2e=2.17e-02
+[858dc43] N=100 seed=1 shift=0 (T=76.97, sim 0s): worst over 10 epochs  intensity=1.74e-07  loglik=6.89e-08  mu=3.43e-05  alpha=3.10e-03  gamma=1.80e-06  intensity_e2e=8.37e-06  loglik_e2e=8.50e-08  mu_e2e=1.39e-04  alpha_e2e=1.10e-01  gamma_e2e=5.98e-05
+[858dc43] N=100 seed=1 shift=100000 (T=1.001e+05, sim 0s): worst over 10 epochs  intensity=1.85e-07  loglik=1.12e-07  mu=2.04e-07  alpha=3.13e-04  gamma=1.73e-06  intensity_e2e=1.08e-02  loglik_e2e=2.76e-07  mu_e2e=1.78e-06  alpha_e2e=2.66e+01  gamma_e2e=2.51e-02
+[858dc43] N=100 seed=2 shift=0 (T=62.8, sim 0s): worst over 10 epochs  intensity=1.65e-07  loglik=1.25e-07  mu=4.42e-05  alpha=1.15e-03  gamma=1.48e-06  intensity_e2e=5.48e-06  loglik_e2e=1.70e-07  mu_e2e=3.02e-04  alpha_e2e=6.32e-03  gamma_e2e=1.15e-05
+[858dc43] N=100 seed=2 shift=100000 (T=1.001e+05, sim 0s): worst over 10 epochs  intensity=1.91e-07  loglik=9.05e-08  mu=1.83e-07  alpha=2.29e-04  gamma=4.89e-07  intensity_e2e=1.05e-02  loglik_e2e=1.18e-06  mu_e2e=1.00e-06  alpha_e2e=7.90e+00  gamma_e2e=1.06e-02
+[858dc43] N=100 seed=3 shift=0 (T=63.39, sim 0s): worst over 10 epochs  intensity=1.79e-07  loglik=8.37e-08  mu=2.50e-05  alpha=3.25e-04  gamma=3.62e-06  intensity_e2e=5.07e-06  loglik_e2e=1.18e-07  mu_e2e=3.20e-04  alpha_e2e=8.54e-04  gamma_e2e=1.15e-04
+[858dc43] N=100 seed=3 shift=100000 (T=1.001e+05, sim 0s): worst over 10 epochs  intensity=1.99e-07  loglik=1.24e-07  mu=1.64e-07  alpha=1.57e-04  gamma=7.26e-07  intensity_e2e=1.23e-02  loglik_e2e=3.66e-07  mu_e2e=1.50e-06  alpha_e2e=5.36e+00  gamma_e2e=2.63e-02
+[858dc43] N=100 seed=4 shift=0 (T=57.38, sim 0s): worst over 10 epochs  intensity=1.94e-07  loglik=9.18e-08  mu=1.17e-04  alpha=1.68e-04  gamma=1.13e-06  intensity_e2e=6.48e-06  loglik_e2e=1.25e-07  mu_e2e=3.21e-04  alpha_e2e=1.17e-03  gamma_e2e=4.03e-05
+[858dc43] N=100 seed=4 shift=100000 (T=1.001e+05, sim 0s): worst over 10 epochs  intensity=2.09e-07  loglik=1.11e-07  mu=2.61e-07  alpha=1.47e-03  gamma=1.24e-06  intensity_e2e=1.27e-02  loglik_e2e=3.76e-07  mu_e2e=1.12e-06  alpha_e2e=1.12e+01  gamma_e2e=9.13e-02
+[858dc43] N=1000 seed=0 shift=0 (T=717.7, sim 0s): worst over 10 epochs  intensity=2.31e-07  loglik=9.57e-08  mu=2.87e-03  alpha=8.19e-04  gamma=3.04e-07  intensity_e2e=1.10e-04  loglik_e2e=1.60e-07  mu_e2e=7.43e-03  alpha_e2e=6.15e-03  gamma_e2e=8.82e-06
+[858dc43] N=1000 seed=0 shift=100000 (T=1.007e+05, sim 0s): worst over 10 epochs  intensity=2.21e-07  loglik=8.96e-08  mu=1.52e-07  alpha=5.62e-03  gamma=3.33e-07  intensity_e2e=1.32e-02  loglik_e2e=3.67e-07  mu_e2e=5.29e-06  alpha_e2e=1.89e+00  gamma_e2e=4.83e-04
+[858dc43] N=1000 seed=1 shift=0 (T=714.6, sim 0s): worst over 10 epochs  intensity=2.51e-07  loglik=1.69e-07  mu=8.25e-05  alpha=1.05e-03  gamma=2.95e-07  intensity_e2e=1.13e-04  loglik_e2e=1.07e-07  mu_e2e=5.79e-04  alpha_e2e=1.36e-02  gamma_e2e=2.03e-05
+[858dc43] N=1000 seed=1 shift=100000 (T=1.007e+05, sim 0s): worst over 10 epochs  intensity=2.29e-07  loglik=1.21e-07  mu=2.48e-07  alpha=3.23e-03  gamma=2.75e-07  intensity_e2e=1.39e-02  loglik_e2e=1.05e-06  mu_e2e=2.78e-06  alpha_e2e=4.33e+00  gamma_e2e=3.55e-04
+[858dc43] N=1000 seed=2 shift=0 (T=687.2, sim 0s): worst over 10 epochs  intensity=2.33e-07  loglik=1.63e-07  mu=1.37e-03  alpha=1.46e-04  gamma=5.99e-07  intensity_e2e=1.01e-04  loglik_e2e=2.43e-07  mu_e2e=3.44e-03  alpha_e2e=7.80e-03  gamma_e2e=3.29e-06
+[858dc43] N=1000 seed=2 shift=100000 (T=1.007e+05, sim 0s): worst over 10 epochs  intensity=2.20e-07  loglik=1.65e-07  mu=2.77e-07  alpha=2.86e-03  gamma=4.09e-07  intensity_e2e=1.56e-02  loglik_e2e=9.18e-07  mu_e2e=4.16e-06  alpha_e2e=9.83e+00  gamma_e2e=1.71e-03
+[858dc43] N=1000 seed=3 shift=0 (T=688.7, sim 0s): worst over 10 epochs  intensity=2.06e-07  loglik=9.53e-08  mu=2.36e-05  alpha=2.11e-02  gamma=3.88e-07  intensity_e2e=1.05e-04  loglik_e2e=1.86e-07  mu_e2e=5.65e-04  alpha_e2e=1.93e-01  gamma_e2e=1.28e-05
+[858dc43] N=1000 seed=3 shift=100000 (T=1.007e+05, sim 0s): worst over 10 epochs  intensity=2.17e-07  loglik=1.51e-07  mu=2.15e-07  alpha=1.51e-03  gamma=3.02e-07  intensity_e2e=1.33e-02  loglik_e2e=3.73e-06  mu_e2e=3.25e-06  alpha_e2e=1.54e+00  gamma_e2e=2.62e-03
+[858dc43] N=1000 seed=4 shift=0 (T=661.6, sim 0s): worst over 10 epochs  intensity=2.19e-07  loglik=1.09e-07  mu=6.17e-05  alpha=2.32e-04  gamma=2.78e-07  intensity_e2e=1.26e-04  loglik_e2e=1.54e-07  mu_e2e=2.02e-04  alpha_e2e=1.03e-02  gamma_e2e=6.85e-06
+[858dc43] N=1000 seed=4 shift=100000 (T=1.007e+05, sim 0s): worst over 10 epochs  intensity=2.17e-07  loglik=1.37e-07  mu=2.79e-07  alpha=1.45e-03  gamma=3.12e-07  intensity_e2e=1.63e-02  loglik_e2e=8.15e-07  mu_e2e=4.03e-06  alpha_e2e=7.06e+00  gamma_e2e=2.78e-03
+[858dc43] N=10000 seed=0 shift=0 (T=7222, sim 0s): worst over 10 epochs  intensity=2.45e-07  loglik=1.44e-07  mu=4.97e-04  alpha=1.29e-02  gamma=2.30e-07  intensity_e2e=9.55e-04  loglik_e2e=2.66e-07  mu_e2e=3.48e-03  alpha_e2e=7.06e-02  gamma_e2e=3.73e-05
+[858dc43] N=10000 seed=0 shift=100000 (T=1.072e+05, sim 0s): worst over 10 epochs  intensity=2.59e-07  loglik=7.39e-08  mu=2.58e-07  alpha=1.18e-03  gamma=1.83e-07  intensity_e2e=1.55e-02  loglik_e2e=4.18e-06  mu_e2e=1.63e-05  alpha_e2e=1.12e+00  gamma_e2e=9.13e-04
+[858dc43] N=10000 seed=1 shift=0 (T=7240, sim 0s): worst over 10 epochs  intensity=2.38e-07  loglik=7.68e-08  mu=1.15e-04  alpha=6.54e-04  gamma=1.67e-07  intensity_e2e=9.07e-04  loglik_e2e=1.59e-07  mu_e2e=2.32e-04  alpha_e2e=1.89e-02  gamma_e2e=2.04e-05
+[858dc43] N=10000 seed=1 shift=100000 (T=1.072e+05, sim 0s): worst over 10 epochs  intensity=2.53e-07  loglik=1.06e-07  mu=2.01e-07  alpha=2.89e-02  gamma=2.66e-07  intensity_e2e=1.47e-02  loglik_e2e=4.91e-06  mu_e2e=1.74e-05  alpha_e2e=2.72e+00  gamma_e2e=3.62e-04
+[858dc43] N=10000 seed=2 shift=0 (T=7099, sim 0s): worst over 10 epochs  intensity=2.73e-07  loglik=1.09e-07  mu=5.93e-04  alpha=4.33e-03  gamma=2.86e-07  intensity_e2e=9.15e-04  loglik_e2e=1.89e-07  mu_e2e=3.22e-03  alpha_e2e=1.10e+00  gamma_e2e=2.20e-05
+[858dc43] N=10000 seed=2 shift=100000 (T=1.071e+05, sim 0s): worst over 10 epochs  intensity=2.45e-07  loglik=1.12e-07  mu=2.26e-07  alpha=8.56e-04  gamma=1.79e-07  intensity_e2e=1.56e-02  loglik_e2e=3.41e-06  mu_e2e=1.81e-05  alpha_e2e=9.69e-01  gamma_e2e=1.92e-04
+[858dc43] N=10000 seed=3 shift=0 (T=6952, sim 0s): worst over 10 epochs  intensity=3.02e-07  loglik=7.64e-08  mu=2.22e-03  alpha=1.17e-02  gamma=3.17e-07  intensity_e2e=9.84e-04  loglik_e2e=7.33e-07  mu_e2e=1.67e-02  alpha_e2e=6.06e-02  gamma_e2e=5.72e-05
+[858dc43] N=10000 seed=3 shift=100000 (T=1.07e+05, sim 0s): worst over 10 epochs  intensity=2.60e-07  loglik=7.47e-08  mu=2.00e-07  alpha=7.11e-03  gamma=2.99e-07  intensity_e2e=1.59e-02  loglik_e2e=3.78e-06  mu_e2e=8.44e-06  alpha_e2e=1.45e+00  gamma_e2e=5.02e-04
+[858dc43] N=10000 seed=4 shift=0 (T=6949, sim 0s): worst over 10 epochs  intensity=2.45e-07  loglik=1.12e-07  mu=2.02e-04  alpha=1.38e-03  gamma=2.64e-07  intensity_e2e=1.01e-03  loglik_e2e=2.90e-07  mu_e2e=8.61e-04  alpha_e2e=2.96e-02  gamma_e2e=9.72e-06
+[858dc43] N=10000 seed=4 shift=100000 (T=1.069e+05, sim 0s): worst over 10 epochs  intensity=2.68e-07  loglik=1.02e-07  mu=2.19e-07  alpha=2.78e-03  gamma=2.20e-07  intensity_e2e=1.63e-02  loglik_e2e=5.45e-06  mu_e2e=1.44e-05  alpha_e2e=4.92e-01  gamma_e2e=1.22e-03
+[858dc43] N=100000 seed=0 shift=0 (T=7.069e+04, sim 0s): worst over 10 epochs  intensity=2.97e-07  loglik=1.29e-07  mu=2.03e-04  alpha=6.38e-03  gamma=2.31e-07  intensity_e2e=1.61e-02  loglik_e2e=7.02e-07  mu_e2e=2.75e-03  alpha_e2e=2.62e-02  gamma_e2e=2.48e-05
+[858dc43] N=100000 seed=0 shift=100000 (T=1.707e+05, sim 0s): worst over 10 epochs  intensity=3.09e-07  loglik=1.56e-07  mu=5.55e-06  alpha=2.00e-02  gamma=2.21e-07  intensity_e2e=3.21e-02  loglik_e2e=5.86e-06  mu_e2e=1.15e-04  alpha_e2e=1.02e+00  gamma_e2e=8.65e-04
+[858dc43] N=100000 seed=1 shift=0 (T=7.202e+04, sim 0s): worst over 10 epochs  intensity=2.90e-07  loglik=1.14e-07  mu=2.06e-04  alpha=8.96e-03  gamma=2.03e-07  intensity_e2e=1.53e-02  loglik_e2e=1.75e-06  mu_e2e=4.42e-03  alpha_e2e=8.18e-02  gamma_e2e=2.49e-04
+[858dc43] N=100000 seed=1 shift=100000 (T=1.72e+05, sim 0s): worst over 10 epochs  intensity=2.79e-07  loglik=4.92e-08  mu=5.06e-06  alpha=3.58e-01  gamma=2.33e-07  intensity_e2e=3.29e-02  loglik_e2e=1.47e-05  mu_e2e=7.86e-05  alpha_e2e=1.45e+00  gamma_e2e=1.52e-03
+[858dc43] N=100000 seed=2 shift=0 (T=7.088e+04, sim 0s): worst over 10 epochs  intensity=2.80e-07  loglik=1.37e-07  mu=3.04e-03  alpha=8.08e-01  gamma=3.32e-07  intensity_e2e=1.59e-02  loglik_e2e=4.91e-07  mu_e2e=1.24e-02  alpha_e2e=1.39e+00  gamma_e2e=4.70e-05
+[858dc43] N=100000 seed=2 shift=100000 (T=1.709e+05, sim 0s): worst over 10 epochs  intensity=2.96e-07  loglik=1.23e-07  mu=4.28e-06  alpha=5.75e-03  gamma=1.67e-07  intensity_e2e=3.17e-02  loglik_e2e=7.40e-06  mu_e2e=6.76e-05  alpha_e2e=1.37e-01  gamma_e2e=7.12e-04
+[858dc43] N=100000 seed=3 shift=0 (T=7.072e+04, sim 0s): worst over 10 epochs  intensity=2.89e-07  loglik=1.26e-07  mu=5.12e-04  alpha=9.90e-03  gamma=2.40e-07  intensity_e2e=1.56e-02  loglik_e2e=7.28e-07  mu_e2e=4.04e-03  alpha_e2e=6.68e-02  gamma_e2e=8.99e-05
+[858dc43] N=100000 seed=3 shift=100000 (T=1.707e+05, sim 0s): worst over 10 epochs  intensity=3.03e-07  loglik=7.35e-08  mu=4.57e-06  alpha=8.32e-02  gamma=1.95e-07  intensity_e2e=3.34e-02  loglik_e2e=5.67e-06  mu_e2e=5.71e-05  alpha_e2e=2.06e+00  gamma_e2e=6.02e-04
+[858dc43] N=100000 seed=4 shift=0 (T=6.904e+04, sim 0s): worst over 10 epochs  intensity=2.93e-07  loglik=1.36e-07  mu=1.65e-04  alpha=2.80e-03  gamma=2.61e-07  intensity_e2e=1.52e-02  loglik_e2e=7.86e-07  mu_e2e=6.23e-04  alpha_e2e=2.49e-02  gamma_e2e=1.12e-04
+[858dc43] N=100000 seed=4 shift=100000 (T=1.69e+05, sim 0s): worst over 10 epochs  intensity=3.18e-07  loglik=7.09e-08  mu=4.03e-06  alpha=1.33e-02  gamma=2.03e-07  intensity_e2e=3.22e-02  loglik_e2e=3.07e-06  mu_e2e=8.46e-05  alpha_e2e=2.56e-01  gamma_e2e=5.02e-04
+[858dc43] N=1000000 seed=0 shift=0 (T=7.081e+05, sim 0s): worst over 10 epochs  intensity=3.15e-07  loglik=5.06e-08  mu=2.08e-03  alpha=1.46e-01  gamma=3.03e-07  intensity_e2e=1.52e-01  loglik_e2e=4.84e-05  mu_e2e=1.39e-02  alpha_e2e=4.08e-01  gamma_e2e=6.81e-03
+[858dc43] N=1000000 seed=0 shift=100000 (T=8.081e+05, sim 0s): worst over 10 epochs  intensity=3.28e-07  loglik=7.39e-08  mu=1.99e-03  alpha=7.28e-02  gamma=4.03e-07  intensity_e2e=1.52e-01  loglik_e2e=6.45e-05  mu_e2e=5.07e-03  alpha_e2e=1.83e-01  gamma_e2e=8.08e-03
+[858dc43] N=1000000 seed=1 shift=0 (T=7.192e+05, sim 0s): worst over 10 epochs  intensity=3.12e-07  loglik=7.44e-08  mu=1.65e-01  alpha=9.19e-02  gamma=2.81e-07  intensity_e2e=1.38e-01  loglik_e2e=5.12e-05  mu_e2e=2.61e-01  alpha_e2e=1.34e+00  gamma_e2e=8.45e-03
+[858dc43] N=1000000 seed=1 shift=100000 (T=8.192e+05, sim 0s): worst over 10 epochs  intensity=3.22e-07  loglik=9.66e-08  mu=1.22e-02  alpha=8.43e-02  gamma=3.45e-07  intensity_e2e=1.39e-01  loglik_e2e=6.91e-05  mu_e2e=6.44e-02  alpha_e2e=1.86e+00  gamma_e2e=9.57e-03
+[858dc43] N=1000000 seed=2 shift=0 (T=7.054e+05, sim 0s): worst over 10 epochs  intensity=3.35e-07  loglik=3.38e-08  mu=4.84e-04  alpha=3.56e+00  gamma=3.73e-07  intensity_e2e=1.46e-01  loglik_e2e=5.76e-05  mu_e2e=5.82e-03  alpha_e2e=1.44e+00  gamma_e2e=1.14e-02
+[858dc43] N=1000000 seed=2 shift=100000 (T=8.054e+05, sim 0s): worst over 10 epochs  intensity=3.32e-07  loglik=1.03e-07  mu=1.64e-03  alpha=4.21e-01  gamma=4.04e-07  intensity_e2e=1.46e-01  loglik_e2e=7.39e-05  mu_e2e=2.20e-02  alpha_e2e=1.99e+00  gamma_e2e=1.20e-02
+[858dc43] N=1000000 seed=3 shift=0 (T=7.11e+05, sim 0s): worst over 10 epochs  intensity=3.26e-07  loglik=6.95e-08  mu=1.22e-03  alpha=3.53e-02  gamma=1.97e-07  intensity_e2e=1.44e-01  loglik_e2e=5.37e-05  mu_e2e=8.72e-03  alpha_e2e=2.22e-01  gamma_e2e=7.23e-03
+[858dc43] N=1000000 seed=3 shift=100000 (T=8.11e+05, sim 0s): worst over 10 epochs  intensity=3.34e-07  loglik=5.75e-08  mu=2.84e-03  alpha=7.22e-02  gamma=4.07e-07  intensity_e2e=1.47e-01  loglik_e2e=7.07e-05  mu_e2e=4.23e-02  alpha_e2e=8.75e-01  gamma_e2e=8.42e-03
+[858dc43] N=1000000 seed=4 shift=0 (T=6.875e+05, sim 0s): worst over 10 epochs  intensity=3.58e-07  loglik=8.68e-08  mu=1.33e-03  alpha=5.79e-02  gamma=2.70e-07  intensity_e2e=1.39e-01  loglik_e2e=4.79e-05  mu_e2e=3.27e-03  alpha_e2e=1.85e-01  gamma_e2e=6.92e-03
+[858dc43] N=1000000 seed=4 shift=100000 (T=7.875e+05, sim 0s): worst over 10 epochs  intensity=3.30e-07  loglik=6.90e-08  mu=7.53e-04  alpha=7.55e-02  gamma=3.53e-07  intensity_e2e=1.39e-01  loglik_e2e=6.91e-05  mu_e2e=1.14e-02  alpha_e2e=3.30e-01  gamma_e2e=8.82e-03
+SUMMARY worst max-rel error over seeds x epochs (bounds: intensity 1e-5, gradients 1e-4).
+  plain columns: reference on the float32-rounded times the library receives (library arithmetic only);
+  *_e2e columns: reference on the exact float64 times (adds float32 storage of absolute times).
+  N=100 shift=0                intensity=1.94e-07  loglik=1.25e-07  mu=1.95e-04  alpha=3.10e-03  gamma=3.62e-06  intensity_e2e=8.37e-06  loglik_e2e=1.70e-07  mu_e2e=5.61e-04  alpha_e2e=1.10e-01  gamma_e2e=1.15e-04
+  N=100 shift=100000           intensity=2.09e-07  loglik=1.30e-07  mu=2.61e-07  alpha=1.47e-03  gamma=2.01e-06  intensity_e2e=1.27e-02  loglik_e2e=1.18e-06  mu_e2e=1.88e-06  alpha_e2e=2.66e+01  gamma_e2e=9.13e-02
+  N=1000 shift=0               intensity=2.51e-07  loglik=1.69e-07  mu=2.87e-03  alpha=2.11e-02  gamma=5.99e-07  intensity_e2e=1.26e-04  loglik_e2e=2.43e-07  mu_e2e=7.43e-03  alpha_e2e=1.93e-01  gamma_e2e=2.03e-05
+  N=1000 shift=100000          intensity=2.29e-07  loglik=1.65e-07  mu=2.79e-07  alpha=5.62e-03  gamma=4.09e-07  intensity_e2e=1.63e-02  loglik_e2e=3.73e-06  mu_e2e=5.29e-06  alpha_e2e=9.83e+00  gamma_e2e=2.78e-03
+  N=10000 shift=0              intensity=3.02e-07  loglik=1.44e-07  mu=2.22e-03  alpha=1.29e-02  gamma=3.17e-07  intensity_e2e=1.01e-03  loglik_e2e=7.33e-07  mu_e2e=1.67e-02  alpha_e2e=1.10e+00  gamma_e2e=5.72e-05
+  N=10000 shift=100000         intensity=2.68e-07  loglik=1.12e-07  mu=2.58e-07  alpha=2.89e-02  gamma=2.99e-07  intensity_e2e=1.63e-02  loglik_e2e=5.45e-06  mu_e2e=1.81e-05  alpha_e2e=2.72e+00  gamma_e2e=1.22e-03
+  N=100000 shift=0             intensity=2.97e-07  loglik=1.37e-07  mu=3.04e-03  alpha=8.08e-01  gamma=3.32e-07  intensity_e2e=1.61e-02  loglik_e2e=1.75e-06  mu_e2e=1.24e-02  alpha_e2e=1.39e+00  gamma_e2e=2.49e-04
+  N=100000 shift=100000        intensity=3.18e-07  loglik=1.56e-07  mu=5.55e-06  alpha=3.58e-01  gamma=2.33e-07  intensity_e2e=3.34e-02  loglik_e2e=1.47e-05  mu_e2e=1.15e-04  alpha_e2e=2.06e+00  gamma_e2e=1.52e-03
+  N=1000000 shift=0            intensity=3.58e-07  loglik=8.68e-08  mu=1.65e-01  alpha=3.56e+00  gamma=3.73e-07  intensity_e2e=1.52e-01  loglik_e2e=5.76e-05  mu_e2e=2.61e-01  alpha_e2e=1.44e+00  gamma_e2e=1.14e-02
+  N=1000000 shift=100000       intensity=3.34e-07  loglik=1.03e-07  mu=1.22e-02  alpha=4.21e-01  gamma=4.07e-07  intensity_e2e=1.52e-01  loglik_e2e=7.39e-05  mu_e2e=6.44e-02  alpha_e2e=1.99e+00  gamma_e2e=1.20e-02
+DONE accuracy 858dc43

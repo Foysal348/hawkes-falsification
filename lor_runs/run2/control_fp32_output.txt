@@ -1,0 +1,4 @@
+N=10000 far from optimum (accuracy-mode init): float32 vs float64  mu=2.2e-06  alpha=1.9e-06  gamma=1.6e-06
+N=10000 near optimum (true parameters): float32 vs float64  mu=1.0e-04  alpha=1.2e-02  gamma=3.9e-06
+N=100000 far from optimum (accuracy-mode init): float32 vs float64  mu=1.2e-05  alpha=1.0e-05  gamma=3.6e-06
+N=100000 near optimum (true parameters): float32 vs float64  mu=1.4e-03  alpha=1.4e-01  gamma=1.0e-05
