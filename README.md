@@ -22,3 +22,24 @@ docs/LOR_PROMPT_H1.txt       the exact prompt given to the Lor VM agent
 ```
 
 Results, verdict and their strength will be added after the H200 run finishes.
+
+## Decision rule (written and committed before I saw any result of the H200 run)
+
+Claim card criterion: *"the prefix-scan method is less than about 10x faster per epoch than a well-implemented
+sequential recurrence on a multicore CPU at N ≈ 10^5 to 3×10^5. A refutation also holds if the method fails to fit
+N ≳ 10^7 events with bounded memory, or if its intensities or gradients differ from the sequential recurrence by more
+than float32 round-off (... below 10^-5 for intensities and below 10^-4 for gradients)."*
+
+How I apply it, fixed in advance. The verdict is for the commit the card pins (7ec4349). The other commits (858dc43,
+the gamma-gradient fix, and HEAD 52b7bbf with and without CUB) are reported next to it, but they do not decide it.
+
+1. **Speed.** I take the median epoch time over epochs 6–25 (`hawkes_lib_bench.py --mode timing`).
+   - Speed-up = `numba_parallel_allthreads` divided by the fastest `lib_manual_gpu_*` arm, both measured on the same VM.
+   - **FALSIFIED (speed)** if the speed-up is below 10 at both N = 131072 and N = 262144.
+   - The CPU has fewer cores than the paper's 64. That makes my CPU baseline slower than the paper's, so it favors the GPU method.
+2. **Scaling.** **FALSIFIED (scaling)** if the library (manual gradients, batch 2^19) errors out, runs out of memory, or peaks above 80 GiB at N = 2^25 ≈ 3.4×10^7 (`--mode memory`).
+3. **Accuracy.** I take the worst error over 5 seeds × 10 epochs and over N = 10^2…10^6, with no time shift.
+   - The comparison uses the "plain" columns: the library against my float64 recurrence, both fed the same float32-rounded times. This isolates the library's own arithmetic.
+   - **FALSIFIED (accuracy)** if the intensity error exceeds 1e-5, or any gradient error (mu, alpha, gamma) exceeds 1e-4.
+   - The end-to-end columns, the N = 10^7 run and the time-shift test are reported as extra evidence, not as the deciding test.
+4. If none of the three triggers, the verdict is NOT FALSIFIED. If a step fails for a reason that is not the library's fault, that clause is INCONCLUSIVE.
