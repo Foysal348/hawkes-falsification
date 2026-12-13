@@ -81,8 +81,9 @@ cd ~/h3
 ```
 If the download fails or needs a login, say so and go on.
 
-STEP 5 (VM B only), from ~/h3:
+STEP 5 (VM B only), from ~/h3. First a small smoke run (same harness-fix rules as STEP 2b; it must end with "DONE cpu"), then the real run:
 ```
+timeout 30m python falsify/hawkes_paper_bench.py --mode cpu --out results/smoke_cpu --ns 16384 --cpu_epochs 3 --authors_cpu_ns 512 > logs/smoke_cpu.log 2>&1; tail -12 logs/smoke_cpu.log
 timeout 3h python falsify/hawkes_paper_bench.py --mode cpu --out results/timing_cpu_vm --ns 32768,65536,131072,262144,524288 > logs/timing_cpu_vm.log 2>&1
 ```
 

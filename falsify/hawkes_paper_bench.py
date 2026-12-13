@@ -55,6 +55,7 @@ p.add_argument("--batch", type=int, default=2 ** 19)
 p.add_argument("--timing_epochs", type=int, default=25)
 p.add_argument("--cpu_epochs", type=int, default=10)
 p.add_argument("--authors_cpu_ns", default="4096,8192,16384")
+p.add_argument("--lib_cpu_max", type=int, default=262144, help="largest N for the library's own CPU prefix-scan arms")
 p.add_argument("--mem_cap_gib", type=float, default=79.0)  # usable memory of an A100 80GB (~79.2 GiB)
 p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
 p.add_argument("--cache", default="sim_cache")
@@ -492,6 +493,26 @@ def timing():
             save("rows", rows)
             del seq
             torch.cuda.empty_cache() if dev.type == "cuda" else None
+        if args.mode == "cpu" and N <= args.lib_cpu_max:
+            # the AUTHORS' OWN prefix scan on the CPU, all cores (their Appendix C runs it on 64 cores): a multicore
+            # CPU baseline that does not depend on my implementation at all
+            torch.set_num_threads(NCPU)
+            seq = seq_of(ti, mi, T, M)
+            for name, rc in [("lib_manual_cpu_blelloch", config.HawkesRuntimeConfig(prefix_scan_implementation="blelloch")),
+                             ("lib_manual_cpu_hillis_steele",
+                              config.HawkesRuntimeConfig(prefix_scan_implementation="hillis-steele"))]:
+                try:
+                    ts, _ = time_library_epochs(seq, M, K, rc, max(3, args.cpu_epochs), min(args.batch, N))
+                    body = ts[1:]
+                    print(f"  {name:32s} median {statistics.median(body):.4f} s/epoch over {len(body)} (min "
+                          f"{min(body):.4f}, max {max(body):.4f}) torch threads={torch.get_num_threads()}", flush=True)
+                    rows.append(dict(host="cpu_vm", N=N, M=M, K=K, arm=name, median_s=statistics.median(body),
+                                     min_s=min(body), max_s=max(body), all_s=ts, threads=torch.get_num_threads()))
+                except Exception as e:  # noqa: BLE001
+                    traceback.print_exc()
+                    rows.append(dict(host="cpu_vm", N=N, arm=name, error=repr(e)))
+                save("rows", rows)
+            del seq
         cpu_arms(N, ti, mi, T, rows, "gpu_vm" if args.mode == "timing" else "cpu_vm")
         save("rows", rows)
     authors_cpu_arms(rows, "gpu_vm" if args.mode == "timing" else "cpu_vm")
