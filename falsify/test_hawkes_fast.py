@@ -39,6 +39,30 @@ for (M, K, N, seed, shift) in [(10, 3, 20000, 0, 0.0), (50, 3, 50000, 1, 0.0), (
                 and e['gamma'][0] < max(1e-4, 10 * e32['gamma'][0])):
             ok = False
 
+# the timed configuration itself: M=1000, K=3, hub-and-spoke data, N=131072, chunks = 31 and = all threads
+import os  # noqa: E402
+import numba as nb  # noqa: E402
+M, K, N = 1000, 3, 131072
+mu, al, ga = S.hub_spoke_params(M, K)
+ti, mi, T = S.simulate(mu, al, ga, N, 0)
+ti32 = ti.astype(np.float32).astype(np.float64)
+T32 = float(np.float32(T))
+al0 = 0.01 + 0.09 * np.random.default_rng(0).random((K, M, M))
+ref = R.loglik_and_grads(ti32, mi, T32, mu, al0, ga, np.float64)
+d32 = R.loglik_and_grads(ti32, mi, T32, mu, al0, ga, np.float32)
+for nchunks in sorted({31, nb.get_num_threads(), os.cpu_count() or 1}):
+    for name, f in [("fast_seq", lambda: F.fast_seq(ti32, mi, T32, mu, al0, ga)),
+                    (f"fast_par nchunks={nchunks}", lambda: F.fast_par(ti32, mi, T32, mu, al0, ga, nchunks=nchunks))]:
+        out = f()
+        e = dict(L=abs(out[0] - ref[0]) / abs(ref[0]), mu=rel(out[1], ref[1]), alpha=rel(out[2], ref[2]),
+                 gamma=rel(out[3], ref[3]), lam=rel(out[4], ref[4]))
+        print(f"TIMED CONFIG M={M} N={N} hub {name}: L {e['L']:.1e} | lam max {e['lam'][0]:.1e} | grad norm-rel mu "
+              f"{e['mu'][1]:.1e} alpha {e['alpha'][1]:.1e} gamma {e['gamma'][1]:.1e} | gamma max-rel {e['gamma'][0]:.1e} "
+              f"(dense float32: {rel(d32[3], ref[3])[0]:.1e})", flush=True)
+        if not (e['L'] < 1e-5 and e['lam'][0] < 1e-4 and e['alpha'][1] < 1e-4 and e['mu'][1] < 1e-4
+                and e['gamma'][0] < max(1e-4, 10 * rel(d32[3], ref[3])[0])):
+            ok = False
+
 if "--time" in sys.argv:
     import numba as nb
     M, K = 1000, 3

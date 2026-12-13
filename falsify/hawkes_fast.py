@@ -221,26 +221,30 @@ def _chunk_eval(ti, mi, mu, alpha, gamma, i0, i1, S0, U0, t0, thr, g_alpha, lam_
 
 
 @nb.njit(parallel=True, cache=True, fastmath=True)
-def _par_eval(ti, mi, mu, alpha, gamma, bounds, IS, IU, thr):
+def _par_eval(ti, mi, mu, alpha, gamma, bounds, IS, IU, thr, GA):
     nc = bounds.shape[0] - 1
     K, M, _ = alpha.shape
     N = ti.shape[0]
-    GA = np.zeros((nc, K, M, M), dtype=np.float32)
     GM = np.zeros((nc, M), dtype=np.float32)
     GG = np.zeros((nc, K), dtype=np.float32)
     LS = np.zeros(nc, dtype=np.float64)
     lam = np.empty(N, dtype=np.float32)
     for c in nb.prange(nc):
+        GA[c][:] = 0.0  # reused workspace, zeroed by its own thread
         i0 = bounds[c]
         t0 = ti[i0 - 1] if i0 > 0 else ti[0]
         ls, gm, gg = _chunk_eval(ti, mi, mu, alpha, gamma, i0, bounds[c + 1], IS[c], IU[c], t0, thr, GA[c], lam)
         LS[c] = ls
         GM[c] = gm
         GG[c] = gg
+    # reduction over chunks, parallel over all K*M rows (not only over K)
     g_alpha = np.zeros((K, M, M), dtype=np.float32)
-    for k in nb.prange(K):
+    for r in nb.prange(K * M):
+        k = r // M
+        p = r - k * M
         for c in range(nc):
-            g_alpha[k] += GA[c, k]
+            for q in range(M):
+                g_alpha[k, p, q] += GA[c, k, p, q]
     g_mu = np.zeros(M, dtype=np.float32)
     g_gamma = np.zeros(K, dtype=np.float32)
     logsum = 0.0
@@ -269,6 +273,9 @@ def _combine(ti, gamma, bounds, FS, FU):
     return IS, IU
 
 
+_WS = {}  # per-chunk gradient workspace, allocated once and reused across epochs
+
+
 def fast_par(ti, mi, T, mu, alpha, gamma, nchunks=None, thr=THR):
     """Multicore: the events are split into contiguous time chunks, one per thread. Pass 1 computes each chunk's
     final state from zero (O(1) per event); a short sequential combine gives every chunk its exact initial
@@ -284,6 +291,10 @@ def fast_par(ti, mi, T, mu, alpha, gamma, nchunks=None, thr=THR):
     bounds = np.linspace(0, N, nc + 1).astype(np.int64)
     FS, FU = _par_states(ti, mi, M, ga, bounds, np.float32(thr))
     IS, IU = _combine(ti, ga, bounds, FS, FU)
-    logsum, g_mu, g_alpha, g_gamma, lam = _par_eval(ti, mi, mu_, al, ga, bounds, IS, IU, np.float32(thr))
+    GA = _WS.get((nc, K, M))
+    if GA is None:
+        _WS.clear()
+        GA = _WS[(nc, K, M)] = np.empty((nc, K, M, M), dtype=np.float32)
+    logsum, g_mu, g_alpha, g_gamma, lam = _par_eval(ti, mi, mu_, al, ga, bounds, IS, IU, np.float32(thr), GA)
     integ = _integral(ti, mi, float(T), mu_, al, ga, g_mu, g_alpha, g_gamma)
     return logsum - integ, g_mu, g_alpha, g_gamma, lam

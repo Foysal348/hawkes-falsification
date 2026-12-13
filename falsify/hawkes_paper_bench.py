@@ -55,7 +55,7 @@ p.add_argument("--batch", type=int, default=2 ** 19)
 p.add_argument("--timing_epochs", type=int, default=25)
 p.add_argument("--cpu_epochs", type=int, default=10)
 p.add_argument("--authors_cpu_ns", default="4096,8192,16384")
-p.add_argument("--mem_cap_gib", type=float, default=80.0)
+p.add_argument("--mem_cap_gib", type=float, default=79.0)  # usable memory of an A100 80GB (~79.2 GiB)
 p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
 p.add_argument("--cache", default="sim_cache")
 args = p.parse_args()
@@ -65,10 +65,19 @@ from hawkes import models  # noqa: E402
 from hawkes.utils import config, utils  # noqa: E402
 
 dev = torch.device(args.device)
+if args.mode != "cpu":
+    assert torch.cuda.is_available() and dev.type == "cuda", "GPU modes need a visible CUDA GPU; refusing to run on CPU"
+try:
+    NCPU = len(os.sched_getaffinity(0))  # CPUs this process may actually use (cgroup / affinity), not os.cpu_count()
+except AttributeError:
+    NCPU = os.cpu_count()
+hawkes_ref.nb.set_num_threads(min(NCPU, hawkes_ref.nb.config.NUMBA_NUM_THREADS))
 ns = [int(v) for v in args.ns.split(",") if v]
 env = dict(torch=torch.__version__, cuda=torch.version.cuda, python=platform.python_version(),
            gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None, device=str(dev),
-           torch_threads=torch.get_num_threads(), numba_threads=hawkes_ref.nb.get_num_threads(), cpus=os.cpu_count())
+           torch_threads=torch.get_num_threads(), numba_threads=hawkes_ref.nb.get_num_threads(), cpus=os.cpu_count(),
+           cpus_affinity=NCPU, numba_max_threads=hawkes_ref.nb.config.NUMBA_NUM_THREADS,
+           numba=hawkes_ref.nb.__version__, numpy=np.__version__)
 print("ENV", json.dumps(env), flush=True)
 
 
@@ -215,12 +224,14 @@ def accuracy():
                     gamma0, mu0, alpha0 = np.full(K, 0.1), np.full(M, 0.01), np.full((K, M, M), 0.01)
                 Nn = len(ti)
                 for shift in shifts:
+                  model = m_seq = m_ag = seq = None
+                  try:
                     tis, Ts = ti + shift, T + shift
                     model = make_model(M, K, gamma0, mu0, alpha0)
                     opt = torch.optim.Adam(model.parameters(), lr=0.1)
-                    seq = seq_of(tis, mi, Ts, M)
+                    T32 = float(np.float32(Ts))  # library, reference and control all see the same float32 T
+                    seq = seq_of(tis, mi, T32, M)
                     ti32 = seq.ti.double().cpu().numpy()
-                    T32 = float(np.float32(Ts))
                     do_seq = Nn <= args.seq_max
                     m_seq = make_model(M, K, gamma0, mu0, alpha0, config.HawkesRuntimeConfig(
                         intensity_implementation="sequential")) if do_seq else None
@@ -238,8 +249,14 @@ def accuracy():
                                  mu_norm=normrel(gm_l * sc, gm), alpha_norm=normrel(to_ref(ga_l * sc), ga),
                                  gamma_norm=normrel(gg_l * sc, gg),
                                  mu_ctrl=maxrel(cm, gm), alpha_ctrl=maxrel(ca, ga), gamma_ctrl=maxrel(cg, gg),
-                                 alpha_ctrl_norm=normrel(ca, ga), gamma_ctrl_norm=normrel(cg, gg),
+                                 mu_ctrl_norm=normrel(cm, gm), alpha_ctrl_norm=normrel(ca, ga),
+                                 gamma_ctrl_norm=normrel(cg, gg),
                                  gamma_lib=(gg_l * sc).tolist(), gamma_ref=gg.tolist())
+                        # run-3 rule 3, evaluated on THIS row (library and control at the same iterate)
+                        r["rule_mu_norm"] = bool(r["mu_norm"] > 1e-4 and r["mu_ctrl_norm"] < 1e-4)
+                        r["rule_alpha_norm"] = bool(r["alpha_norm"] > 1e-4 and r["alpha_ctrl_norm"] < 1e-4)
+                        r["rule_gamma_norm"] = bool(r["gamma_norm"] > 1e-4 and r["gamma_ctrl_norm"] < 1e-4)
+                        r["rule_gamma_maxrel"] = bool(r["gamma"] > 1e-4 and r["gamma_ctrl"] < 1e-4)
                         for tag, mm in [("autograd", m_ag), ("authors_seq", m_seq)]:
                             if mm is None:
                                 continue
@@ -260,19 +277,33 @@ def accuracy():
                         opt.step()  # uses the library gradients computed by lib_grads above
                     print(f"[{kind}] N={Nn} seed={seed} shift={shift:g} T={Ts:.4g}: worst over {args.epochs} epochs  " +
                           "  ".join(f"{k}={v:.2e}" for k, v in worst.items() if k != "epoch"), flush=True)
+                  except Exception as e:  # noqa: BLE001  (record, keep going, never lose the SUMMARY)
+                    traceback.print_exc()
+                    rows.append(dict(data=kind, N=N, seed=seed, shift=shift, error=repr(e)[:600]))
+                    print(f"[{kind}] N={N} seed={seed} shift={shift:g}: ERROR {e!r}", flush=True)
+                  finally:
                     save("rows", rows)
                     del model, m_seq, m_ag, seq
                     torch.cuda.empty_cache() if dev.type == "cuda" else None
     summ = {}
+    flags = ("rule_mu_norm", "rule_alpha_norm", "rule_gamma_norm", "rule_gamma_maxrel")
     for r in rows:
         key = f"{r['data']} N={r['N']} shift={r['shift']:g}"
-        s = summ.setdefault(key, {})
+        s = summ.setdefault(key, {"rows": 0, "errors": 0, **{f: 0 for f in flags}})
+        if "error" in r:
+            s["errors"] += 1
+            continue
+        s["rows"] += 1
+        for f in flags:
+            s[f] += int(r[f])
         for k, v in r.items():
             if isinstance(v, float) and k not in ("T", "shift"):
                 s[k] = max(s.get(k, 0.0), v)
-    print("SUMMARY worst over seeds x epochs (Appendix D bounds: intensity 1e-5, gradients 1e-4)")
+    print("SUMMARY worst over seeds x epochs (Appendix D bounds: intensity 1e-5, gradients 1e-4); rule_* = number of rows"
+          " where the library error exceeds 1e-4 while my float32 control at the same iterate stays below 1e-4")
     for k, v in summ.items():
-        print(f"  {k:28s} " + "  ".join(f"{a}={b:.2e}" for a, b in v.items() if a != "epoch"), flush=True)
+        print(f"  {k:28s} rows={v['rows']} errors={v['errors']} " + "  ".join(f"{f}={v[f]}" for f in flags) + "  " +
+              "  ".join(f"{a}={b:.2e}" for a, b in v.items() if isinstance(b, float) and a != "epoch"), flush=True)
     save("summary", summ)
 
 
@@ -404,7 +435,7 @@ def authors_cpu_arms(rows, tag_host):
     M, K = 1000, 3
     for N in [int(v) for v in args.authors_cpu_ns.split(",") if v]:
         ti, mi, T = hub_data(N)
-        for threads in sorted({1, os.cpu_count()}):
+        for threads in sorted({1, NCPU}):
             try:
                 ts = time_authors_cpu(ti, mi, T, M, K, threads)
                 print(f"  authors_sequential_cpu N={N} threads={threads}: {ts[0]:.2f} s/epoch", flush=True)
@@ -414,7 +445,7 @@ def authors_cpu_arms(rows, tag_host):
                 traceback.print_exc()
                 rows.append(dict(host=tag_host, N=N, arm="authors_sequential_cpu", error=repr(e)))
             save("rows", rows)
-    torch.set_num_threads(os.cpu_count())
+    torch.set_num_threads(NCPU)
 
 
 def timing():
@@ -442,6 +473,23 @@ def timing():
                     torch.cuda.empty_cache()
                     rows.append(dict(host="gpu_vm", N=N, arm=name, error=repr(e)))
                 save("rows", rows)
+            try:  # the library's own fit() loop, its own epoch_times (cross-check of my hand-written epoch)
+                mu0, alpha0, gamma0 = init_point(M, K)
+                fm = make_model(M, K, gamma0, mu0, to_ref_fn()(alpha0))
+                out = fm.fit(seq, config.HawkesFitConfig(num_steps=E, batch_size=min(args.batch, N),
+                                                         monitor_interval=10 ** 9, learning_rate=0.1,
+                                                         l1_penalty=0.01, l1_hinge=0.05, nuc_penalty=0))
+                et = list(out["epoch_times"])
+                body = et[5:] if len(et) > 5 else et
+                print(f"  {'lib_fit_gpu':32s} median {statistics.median(body):.4f} s/epoch over {len(body)} "
+                      f"(library fit() epoch_times)", flush=True)
+                rows.append(dict(host="gpu_vm", N=N, M=M, K=K, arm="lib_fit_gpu", median_s=statistics.median(body),
+                                 min_s=min(body), max_s=max(body), all_s=et))
+                del fm
+            except Exception as e:  # noqa: BLE001
+                traceback.print_exc()
+                rows.append(dict(host="gpu_vm", N=N, arm="lib_fit_gpu", error=repr(e)))
+            save("rows", rows)
             del seq
             torch.cuda.empty_cache() if dev.type == "cuda" else None
         cpu_arms(N, ti, mi, T, rows, "gpu_vm" if args.mode == "timing" else "cpu_vm")
@@ -470,13 +518,24 @@ def memory_one():
     base = torch.cuda.memory_allocated() / 2 ** 30
     r = dict(N=N, M=M, K=K, batch=args.batch, cap_fraction=cap, cap_gib=cap * total / 2 ** 30,
              allocated_before_fit_gib=base)
+    fcfg = config.HawkesFitConfig(num_steps=3, batch_size=args.batch, monitor_interval=10 ** 9,
+                                  learning_rate=0.1, l1_penalty=0.01, l1_hinge=0.05, nuc_penalty=0)
+    torch.cuda.reset_peak_memory_stats()
+    out = None
     try:
-        out = model.fit(seq, config.HawkesFitConfig(num_steps=3, batch_size=args.batch, monitor_interval=10 ** 9,
-                                                    learning_rate=0.1, l1_penalty=0.01, l1_hinge=0.05, nuc_penalty=0))
-        r.update(ok=True, epoch_s=out["epoch_times"], peak_gib=out["peak_mem_gpu"] / 2 ** 30, losses=out["losses"])
+        out = model.fit(seq, fcfg)
+        r.update(ok=True, oom=False)
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
-        r.update(ok=False, error=repr(e)[:600], peak_gib=torch.cuda.max_memory_allocated() / 2 ** 30)
+        oom = isinstance(e, torch.cuda.OutOfMemoryError) or "out of memory" in str(e).lower()
+        # only an out-of-memory error counts as a scaling failure; anything else is INCONCLUSIVE (rule 4)
+        r.update(ok=False, oom=oom, error_type=type(e).__name__, error=repr(e)[:600])
+    r.update(peak_allocated_gib=torch.cuda.max_memory_allocated() / 2 ** 30,
+             peak_reserved_gib=torch.cuda.max_memory_reserved() / 2 ** 30)
+    if out is not None:
+        r.update(epoch_s=out.get("epoch_times"), losses=out.get("losses"),
+                 lib_peak_gib=(out["peak_mem_gpu"] / 2 ** 30 if out.get("peak_mem_gpu") is not None else None))
+    r["near_cap"] = bool(r["peak_reserved_gib"] > r["cap_gib"] - 2.0)
     print("MEMORY_ROW", json.dumps(r, default=float), flush=True)
     with open(os.path.join(args.out, f"memory_N{N}.json"), "w") as f:
         json.dump(r, f, indent=1, default=float)

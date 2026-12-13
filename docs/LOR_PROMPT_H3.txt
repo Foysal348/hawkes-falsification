@@ -6,6 +6,7 @@ On each VM put all of its steps in ONE run so it finishes and can be deleted wit
 
 STEP 1 (both VMs) - setup:
 ```
+apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-venv python3.12-venv
 python3 -m venv /opt/h3 && source /opt/h3/bin/activate
 pip install -q --upgrade pip
 # VM A:
@@ -13,34 +14,54 @@ pip install -q torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128
 # VM B:
 pip install -q torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
 # both:
-pip install -q numba numpy scipy
+pip install -q numba==0.61.2 numpy==2.2.6 scipy==1.15.3
 git clone -q https://github.com/ahmrr/HawkesTorch ~/HawkesTorch
 cd ~/HawkesTorch && git checkout -q ae72972b6c5ddae0062fc4759f2f656ff1e418bd && git log -1 --format='%H %ad %s'
 mkdir -p ~/h3/falsify ~/h3/results ~/h3/logs && cd ~/h3
 export PYTHONPATH=$HOME/HawkesTorch/src      # the authors' own way to run this commit (examples/run.sh)
 pip freeze > results/pip_freeze_$(hostname).txt
+lscpu > results/lscpu_$(hostname).txt; nproc > results/nproc_$(hostname).txt; cat /sys/fs/cgroup/cpu.max > results/cgroup_cpu_max_$(hostname).txt 2>&1
+python -c "import os;print('affinity CPUs', len(os.sched_getaffinity(0)))" | tee results/affinity_$(hostname).txt
+numba -s > results/numba_sysinfo_$(hostname).txt 2>&1
+nvidia-smi -q > results/nvidia_smi_q_$(hostname).txt 2>&1 || true   # VM A only; harmless on VM B
 ```
+Prefix EVERY python command in steps 2-5 with `timeout 3h` (as written below). After EACH command in steps 3-5, refresh the artifact: `tar czf h3_$(hostname)_partial.tgz results logs falsify` and save it as a Lor artifact (overwrite the previous one), so a later hang or expiry never loses finished results.
 Save the five files below into ~/h3/falsify/ EXACTLY as given (do not edit them), then `sha256sum falsify/*.py`. Expected:
    2f4ab4c7083fa7c52b56550886f4afff696934f55748f0be68301151f0ba2dbd  falsify/hawkes_ref.py
    f117c5d08cd34cfe32a45ab6647e197c017332bbfc02dc9abf2b535b64112fad  falsify/hawkes_sim.py
-   a0618a5e2c5d8ef311cb09d609810328ed14f976dd0ab7727748be88ed117f79  falsify/hawkes_fast.py
-   3dc98332552f85dc38240057dae3c9e39e6272c948148fdd304b841f626ed99a  falsify/test_hawkes_fast.py
-   56e4c96c8808cc536f18ecc5d8a6a55ffedc14ec1f1f39b9a2d0581b6ef8865f  falsify/hawkes_paper_bench.py
+   35b7222b59ba617d000da4d702f10646dcc9457b253a2c22ce3dfde918e0f575  falsify/hawkes_fast.py
+   bda52b11c09c0533c55f42ea1ce11334145f3d59e9214c120067351a5b3ed30b  falsify/test_hawkes_fast.py
+   52660e5ebe50f2466017b0b50fb60d86888e5ceb112e4b816c709b8dfffbe259  falsify/hawkes_paper_bench.py
 If any differs, stop and tell me.
 
-STEP 2 (both VMs) - validation of my CPU baseline (must print ALL CHECKS PASSED; if not, show the output and stop that VM):
+STEP 2 (both VMs) - validation of my CPU baseline (must print ALL CHECKS PASSED). If it fails on VM B, show the output and stop VM B. If it fails on VM A, show the output, still run steps 3 and 4 (they test the library), and flag that my CPU numbers on VM A are not valid:
 ```
-python falsify/test_hawkes_fast.py --time > logs/test_fast_$(hostname).log 2>&1; tail -25 logs/test_fast_$(hostname).log
+timeout 3h python falsify/test_hawkes_fast.py --time > logs/test_fast_$(hostname).log 2>&1; tail -25 logs/test_fast_$(hostname).log
 ```
+
+STEP 2b (VM A only) - smoke test of the GPU modes at small sizes (these script versions have not run on a GPU yet):
+```
+P="timeout 30m python falsify/hawkes_paper_bench.py"
+$P --mode probe    --out results/smoke_probe > logs/smoke_probe.log 2>&1
+$P --mode accuracy --out results/smoke_acc --ns 100,1000 --seeds 0 --epochs 2 --data appd,authors > logs/smoke_acc.log 2>&1
+$P --mode timing   --out results/smoke_tim --ns 16384 --timing_epochs 7 --cpu_epochs 3 --authors_cpu_ns 512 > logs/smoke_tim.log 2>&1
+$P --mode memory   --out results/smoke_mem --ns 65536,4000000 --batch 16384 --mem_cap_gib 4 > logs/smoke_mem.log 2>&1
+```
+Expected: every log ends with "DONE <mode>"; smoke_mem has two MEMORY_ROW lines, the first with "ok": true, the second (4M events in a 4 GiB cap) with "ok": false and "oom": true.
+If a smoke step crashes because of a bug in MY scripts (a Python exception inside falsify/*.py: wrong name, wrong key, wrong argument, a shape or type error), you may fix it, under these limits:
+- make the smallest change that removes the crash;
+- never change a threshold, metric, data setting, epoch count, size, timing method or rule;
+- never touch the HawkesTorch code.
+Then save `diff -u` of every changed file against the original to results/harness_fixes.diff, print the new sha256sum, re-run the smoke step until it passes, and report the diff verbatim. If the crash is inside HawkesTorch, do not fix anything: keep the log and continue.
 
 STEP 3 (VM A only), from ~/h3 with the venv active and PYTHONPATH set, each to its log:
 ```
-P="python falsify/hawkes_paper_bench.py"
+P="timeout 3h python falsify/hawkes_paper_bench.py"
 $P --mode probe    --out results/probe                                             > logs/probe.log 2>&1
 $P --mode accuracy --out results/acc_appd    --data appd    --ns 100,1000,10000,100000,1000000 > logs/acc_appd.log 2>&1
 $P --mode accuracy --out results/acc_authors --data authors --ns 100,1000,10000,100000         > logs/acc_authors.log 2>&1
 $P --mode timing   --out results/timing      --ns 32768,65536,131072,262144,524288              > logs/timing_gpu_vm.log 2>&1
-$P --mode memory   --out results/memory      --ns 16777216,33554432 --mem_cap_gib 80            > logs/memory.log 2>&1
+$P --mode memory   --out results/memory      --ns 16777216,33554432,67108864 --mem_cap_gib 79            > logs/memory.log 2>&1
 ```
 If one command fails, keep its log and continue with the next.
 
@@ -56,12 +77,13 @@ If the download fails or needs a login, say so and go on.
 
 STEP 5 (VM B only), from ~/h3:
 ```
-python falsify/hawkes_paper_bench.py --mode cpu --out results/timing_cpu_vm --ns 32768,65536,131072,262144,524288 > logs/timing_cpu_vm.log 2>&1
+timeout 3h python falsify/hawkes_paper_bench.py --mode cpu --out results/timing_cpu_vm --ns 32768,65536,131072,262144,524288 > logs/timing_cpu_vm.log 2>&1
 ```
 
 STEP 6 - deliver:
-- On each VM: `tar czf h3_$(hostname).tgz results logs falsify supp/*.txt 2>/dev/null || tar czf h3_$(hostname).tgz results logs falsify`, save both tarballs as Lor artifacts and give me the links.
-- Paste in full: both test_fast logs (last 25 lines); logs/probe.log lines from "alpha_convention" and "convention_check"; the SUMMARY block (from the line starting "SUMMARY" to the end) of acc_appd.log, acc_authors.log, timing_gpu_vm.log and timing_cpu_vm.log; every "MEMORY_ROW" line of memory.log; results/supp_threads_grep.txt (first 60 lines) and the first 40 lines of results/supp_files.txt; every line containing "Error", "error" or "Traceback" in any log (first 40).
+- On each VM: `tar czf h3_$(hostname).tgz results logs falsify $(ls supp/supp.zip 2>/dev/null)` and print its `sha256sum`, save both tarballs as Lor artifacts and give me the links and sha256s.
+- Paste in full: both test_fast logs (last 25 lines); logs/probe.log lines from "alpha_convention" and "convention_check"; the SUMMARY block (from the line starting "SUMMARY" to the end) of acc_appd.log, acc_authors.log, timing_gpu_vm.log and timing_cpu_vm.log; every "MEMORY_ROW" line of memory.log; every line starting "[" that contains "ERROR" in the acc logs; if a log has no SUMMARY, its last 80 lines instead; results/affinity_*.txt and results/cgroup_cpu_max_*.txt; results/supp_threads_grep.txt (first 60 lines) and the first 40 lines of results/supp_files.txt; every line containing "Error", "error" or "Traceback" in any log (first 40).
+- The smoke logs' last 10 lines each, and results/harness_fixes.diff in full if it exists (or say "no harness fixes").
 - The GPU model actually used (A100 80GB or H200), `nproc` and CPU model of both VMs, torch/numba versions.
 - Then delete both VMs, show `lor vm get` proving each is gone, and the estimated credit used.
 
@@ -637,26 +659,30 @@ def _chunk_eval(ti, mi, mu, alpha, gamma, i0, i1, S0, U0, t0, thr, g_alpha, lam_
 
 
 @nb.njit(parallel=True, cache=True, fastmath=True)
-def _par_eval(ti, mi, mu, alpha, gamma, bounds, IS, IU, thr):
+def _par_eval(ti, mi, mu, alpha, gamma, bounds, IS, IU, thr, GA):
     nc = bounds.shape[0] - 1
     K, M, _ = alpha.shape
     N = ti.shape[0]
-    GA = np.zeros((nc, K, M, M), dtype=np.float32)
     GM = np.zeros((nc, M), dtype=np.float32)
     GG = np.zeros((nc, K), dtype=np.float32)
     LS = np.zeros(nc, dtype=np.float64)
     lam = np.empty(N, dtype=np.float32)
     for c in nb.prange(nc):
+        GA[c][:] = 0.0  # reused workspace, zeroed by its own thread
         i0 = bounds[c]
         t0 = ti[i0 - 1] if i0 > 0 else ti[0]
         ls, gm, gg = _chunk_eval(ti, mi, mu, alpha, gamma, i0, bounds[c + 1], IS[c], IU[c], t0, thr, GA[c], lam)
         LS[c] = ls
         GM[c] = gm
         GG[c] = gg
+    # reduction over chunks, parallel over all K*M rows (not only over K)
     g_alpha = np.zeros((K, M, M), dtype=np.float32)
-    for k in nb.prange(K):
+    for r in nb.prange(K * M):
+        k = r // M
+        p = r - k * M
         for c in range(nc):
-            g_alpha[k] += GA[c, k]
+            for q in range(M):
+                g_alpha[k, p, q] += GA[c, k, p, q]
     g_mu = np.zeros(M, dtype=np.float32)
     g_gamma = np.zeros(K, dtype=np.float32)
     logsum = 0.0
@@ -685,6 +711,9 @@ def _combine(ti, gamma, bounds, FS, FU):
     return IS, IU
 
 
+_WS = {}  # per-chunk gradient workspace, allocated once and reused across epochs
+
+
 def fast_par(ti, mi, T, mu, alpha, gamma, nchunks=None, thr=THR):
     """Multicore: the events are split into contiguous time chunks, one per thread. Pass 1 computes each chunk's
     final state from zero (O(1) per event); a short sequential combine gives every chunk its exact initial
@@ -700,7 +729,11 @@ def fast_par(ti, mi, T, mu, alpha, gamma, nchunks=None, thr=THR):
     bounds = np.linspace(0, N, nc + 1).astype(np.int64)
     FS, FU = _par_states(ti, mi, M, ga, bounds, np.float32(thr))
     IS, IU = _combine(ti, ga, bounds, FS, FU)
-    logsum, g_mu, g_alpha, g_gamma, lam = _par_eval(ti, mi, mu_, al, ga, bounds, IS, IU, np.float32(thr))
+    GA = _WS.get((nc, K, M))
+    if GA is None:
+        _WS.clear()
+        GA = _WS[(nc, K, M)] = np.empty((nc, K, M, M), dtype=np.float32)
+    logsum, g_mu, g_alpha, g_gamma, lam = _par_eval(ti, mi, mu_, al, ga, bounds, IS, IU, np.float32(thr), GA)
     integ = _integral(ti, mi, float(T), mu_, al, ga, g_mu, g_alpha, g_gamma)
     return logsum - integ, g_mu, g_alpha, g_gamma, lam
 ```
@@ -746,6 +779,30 @@ for (M, K, N, seed, shift) in [(10, 3, 20000, 0, 0.0), (50, 3, 50000, 1, 0.0), (
               f"gamma max-rel {e['gamma'][0]:.1e} (dense float32 recurrence: {e32['gamma'][0]:.1e}; alpha norm {e32['alpha'][1]:.1e})")
         if not (e['L'] < 1e-5 and e['lam'][0] < 1e-4 and e['alpha'][1] < 1e-4 and e['mu'][1] < 1e-4
                 and e['gamma'][0] < max(1e-4, 10 * e32['gamma'][0])):
+            ok = False
+
+# the timed configuration itself: M=1000, K=3, hub-and-spoke data, N=131072, chunks = 31 and = all threads
+import os  # noqa: E402
+import numba as nb  # noqa: E402
+M, K, N = 1000, 3, 131072
+mu, al, ga = S.hub_spoke_params(M, K)
+ti, mi, T = S.simulate(mu, al, ga, N, 0)
+ti32 = ti.astype(np.float32).astype(np.float64)
+T32 = float(np.float32(T))
+al0 = 0.01 + 0.09 * np.random.default_rng(0).random((K, M, M))
+ref = R.loglik_and_grads(ti32, mi, T32, mu, al0, ga, np.float64)
+d32 = R.loglik_and_grads(ti32, mi, T32, mu, al0, ga, np.float32)
+for nchunks in sorted({31, nb.get_num_threads(), os.cpu_count() or 1}):
+    for name, f in [("fast_seq", lambda: F.fast_seq(ti32, mi, T32, mu, al0, ga)),
+                    (f"fast_par nchunks={nchunks}", lambda: F.fast_par(ti32, mi, T32, mu, al0, ga, nchunks=nchunks))]:
+        out = f()
+        e = dict(L=abs(out[0] - ref[0]) / abs(ref[0]), mu=rel(out[1], ref[1]), alpha=rel(out[2], ref[2]),
+                 gamma=rel(out[3], ref[3]), lam=rel(out[4], ref[4]))
+        print(f"TIMED CONFIG M={M} N={N} hub {name}: L {e['L']:.1e} | lam max {e['lam'][0]:.1e} | grad norm-rel mu "
+              f"{e['mu'][1]:.1e} alpha {e['alpha'][1]:.1e} gamma {e['gamma'][1]:.1e} | gamma max-rel {e['gamma'][0]:.1e} "
+              f"(dense float32: {rel(d32[3], ref[3])[0]:.1e})", flush=True)
+        if not (e['L'] < 1e-5 and e['lam'][0] < 1e-4 and e['alpha'][1] < 1e-4 and e['mu'][1] < 1e-4
+                and e['gamma'][0] < max(1e-4, 10 * rel(d32[3], ref[3])[0])):
             ok = False
 
 if "--time" in sys.argv:
@@ -827,7 +884,7 @@ p.add_argument("--batch", type=int, default=2 ** 19)
 p.add_argument("--timing_epochs", type=int, default=25)
 p.add_argument("--cpu_epochs", type=int, default=10)
 p.add_argument("--authors_cpu_ns", default="4096,8192,16384")
-p.add_argument("--mem_cap_gib", type=float, default=80.0)
+p.add_argument("--mem_cap_gib", type=float, default=79.0)  # usable memory of an A100 80GB (~79.2 GiB)
 p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
 p.add_argument("--cache", default="sim_cache")
 args = p.parse_args()
@@ -837,10 +894,19 @@ from hawkes import models  # noqa: E402
 from hawkes.utils import config, utils  # noqa: E402
 
 dev = torch.device(args.device)
+if args.mode != "cpu":
+    assert torch.cuda.is_available() and dev.type == "cuda", "GPU modes need a visible CUDA GPU; refusing to run on CPU"
+try:
+    NCPU = len(os.sched_getaffinity(0))  # CPUs this process may actually use (cgroup / affinity), not os.cpu_count()
+except AttributeError:
+    NCPU = os.cpu_count()
+hawkes_ref.nb.set_num_threads(min(NCPU, hawkes_ref.nb.config.NUMBA_NUM_THREADS))
 ns = [int(v) for v in args.ns.split(",") if v]
 env = dict(torch=torch.__version__, cuda=torch.version.cuda, python=platform.python_version(),
            gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None, device=str(dev),
-           torch_threads=torch.get_num_threads(), numba_threads=hawkes_ref.nb.get_num_threads(), cpus=os.cpu_count())
+           torch_threads=torch.get_num_threads(), numba_threads=hawkes_ref.nb.get_num_threads(), cpus=os.cpu_count(),
+           cpus_affinity=NCPU, numba_max_threads=hawkes_ref.nb.config.NUMBA_NUM_THREADS,
+           numba=hawkes_ref.nb.__version__, numpy=np.__version__)
 print("ENV", json.dumps(env), flush=True)
 
 
@@ -987,12 +1053,14 @@ def accuracy():
                     gamma0, mu0, alpha0 = np.full(K, 0.1), np.full(M, 0.01), np.full((K, M, M), 0.01)
                 Nn = len(ti)
                 for shift in shifts:
+                  model = m_seq = m_ag = seq = None
+                  try:
                     tis, Ts = ti + shift, T + shift
                     model = make_model(M, K, gamma0, mu0, alpha0)
                     opt = torch.optim.Adam(model.parameters(), lr=0.1)
-                    seq = seq_of(tis, mi, Ts, M)
+                    T32 = float(np.float32(Ts))  # library, reference and control all see the same float32 T
+                    seq = seq_of(tis, mi, T32, M)
                     ti32 = seq.ti.double().cpu().numpy()
-                    T32 = float(np.float32(Ts))
                     do_seq = Nn <= args.seq_max
                     m_seq = make_model(M, K, gamma0, mu0, alpha0, config.HawkesRuntimeConfig(
                         intensity_implementation="sequential")) if do_seq else None
@@ -1010,8 +1078,14 @@ def accuracy():
                                  mu_norm=normrel(gm_l * sc, gm), alpha_norm=normrel(to_ref(ga_l * sc), ga),
                                  gamma_norm=normrel(gg_l * sc, gg),
                                  mu_ctrl=maxrel(cm, gm), alpha_ctrl=maxrel(ca, ga), gamma_ctrl=maxrel(cg, gg),
-                                 alpha_ctrl_norm=normrel(ca, ga), gamma_ctrl_norm=normrel(cg, gg),
+                                 mu_ctrl_norm=normrel(cm, gm), alpha_ctrl_norm=normrel(ca, ga),
+                                 gamma_ctrl_norm=normrel(cg, gg),
                                  gamma_lib=(gg_l * sc).tolist(), gamma_ref=gg.tolist())
+                        # run-3 rule 3, evaluated on THIS row (library and control at the same iterate)
+                        r["rule_mu_norm"] = bool(r["mu_norm"] > 1e-4 and r["mu_ctrl_norm"] < 1e-4)
+                        r["rule_alpha_norm"] = bool(r["alpha_norm"] > 1e-4 and r["alpha_ctrl_norm"] < 1e-4)
+                        r["rule_gamma_norm"] = bool(r["gamma_norm"] > 1e-4 and r["gamma_ctrl_norm"] < 1e-4)
+                        r["rule_gamma_maxrel"] = bool(r["gamma"] > 1e-4 and r["gamma_ctrl"] < 1e-4)
                         for tag, mm in [("autograd", m_ag), ("authors_seq", m_seq)]:
                             if mm is None:
                                 continue
@@ -1032,19 +1106,33 @@ def accuracy():
                         opt.step()  # uses the library gradients computed by lib_grads above
                     print(f"[{kind}] N={Nn} seed={seed} shift={shift:g} T={Ts:.4g}: worst over {args.epochs} epochs  " +
                           "  ".join(f"{k}={v:.2e}" for k, v in worst.items() if k != "epoch"), flush=True)
+                  except Exception as e:  # noqa: BLE001  (record, keep going, never lose the SUMMARY)
+                    traceback.print_exc()
+                    rows.append(dict(data=kind, N=N, seed=seed, shift=shift, error=repr(e)[:600]))
+                    print(f"[{kind}] N={N} seed={seed} shift={shift:g}: ERROR {e!r}", flush=True)
+                  finally:
                     save("rows", rows)
                     del model, m_seq, m_ag, seq
                     torch.cuda.empty_cache() if dev.type == "cuda" else None
     summ = {}
+    flags = ("rule_mu_norm", "rule_alpha_norm", "rule_gamma_norm", "rule_gamma_maxrel")
     for r in rows:
         key = f"{r['data']} N={r['N']} shift={r['shift']:g}"
-        s = summ.setdefault(key, {})
+        s = summ.setdefault(key, {"rows": 0, "errors": 0, **{f: 0 for f in flags}})
+        if "error" in r:
+            s["errors"] += 1
+            continue
+        s["rows"] += 1
+        for f in flags:
+            s[f] += int(r[f])
         for k, v in r.items():
             if isinstance(v, float) and k not in ("T", "shift"):
                 s[k] = max(s.get(k, 0.0), v)
-    print("SUMMARY worst over seeds x epochs (Appendix D bounds: intensity 1e-5, gradients 1e-4)")
+    print("SUMMARY worst over seeds x epochs (Appendix D bounds: intensity 1e-5, gradients 1e-4); rule_* = number of rows"
+          " where the library error exceeds 1e-4 while my float32 control at the same iterate stays below 1e-4")
     for k, v in summ.items():
-        print(f"  {k:28s} " + "  ".join(f"{a}={b:.2e}" for a, b in v.items() if a != "epoch"), flush=True)
+        print(f"  {k:28s} rows={v['rows']} errors={v['errors']} " + "  ".join(f"{f}={v[f]}" for f in flags) + "  " +
+              "  ".join(f"{a}={b:.2e}" for a, b in v.items() if isinstance(b, float) and a != "epoch"), flush=True)
     save("summary", summ)
 
 
@@ -1176,7 +1264,7 @@ def authors_cpu_arms(rows, tag_host):
     M, K = 1000, 3
     for N in [int(v) for v in args.authors_cpu_ns.split(",") if v]:
         ti, mi, T = hub_data(N)
-        for threads in sorted({1, os.cpu_count()}):
+        for threads in sorted({1, NCPU}):
             try:
                 ts = time_authors_cpu(ti, mi, T, M, K, threads)
                 print(f"  authors_sequential_cpu N={N} threads={threads}: {ts[0]:.2f} s/epoch", flush=True)
@@ -1186,7 +1274,7 @@ def authors_cpu_arms(rows, tag_host):
                 traceback.print_exc()
                 rows.append(dict(host=tag_host, N=N, arm="authors_sequential_cpu", error=repr(e)))
             save("rows", rows)
-    torch.set_num_threads(os.cpu_count())
+    torch.set_num_threads(NCPU)
 
 
 def timing():
@@ -1214,6 +1302,23 @@ def timing():
                     torch.cuda.empty_cache()
                     rows.append(dict(host="gpu_vm", N=N, arm=name, error=repr(e)))
                 save("rows", rows)
+            try:  # the library's own fit() loop, its own epoch_times (cross-check of my hand-written epoch)
+                mu0, alpha0, gamma0 = init_point(M, K)
+                fm = make_model(M, K, gamma0, mu0, to_ref_fn()(alpha0))
+                out = fm.fit(seq, config.HawkesFitConfig(num_steps=E, batch_size=min(args.batch, N),
+                                                         monitor_interval=10 ** 9, learning_rate=0.1,
+                                                         l1_penalty=0.01, l1_hinge=0.05, nuc_penalty=0))
+                et = list(out["epoch_times"])
+                body = et[5:] if len(et) > 5 else et
+                print(f"  {'lib_fit_gpu':32s} median {statistics.median(body):.4f} s/epoch over {len(body)} "
+                      f"(library fit() epoch_times)", flush=True)
+                rows.append(dict(host="gpu_vm", N=N, M=M, K=K, arm="lib_fit_gpu", median_s=statistics.median(body),
+                                 min_s=min(body), max_s=max(body), all_s=et))
+                del fm
+            except Exception as e:  # noqa: BLE001
+                traceback.print_exc()
+                rows.append(dict(host="gpu_vm", N=N, arm="lib_fit_gpu", error=repr(e)))
+            save("rows", rows)
             del seq
             torch.cuda.empty_cache() if dev.type == "cuda" else None
         cpu_arms(N, ti, mi, T, rows, "gpu_vm" if args.mode == "timing" else "cpu_vm")
@@ -1242,13 +1347,24 @@ def memory_one():
     base = torch.cuda.memory_allocated() / 2 ** 30
     r = dict(N=N, M=M, K=K, batch=args.batch, cap_fraction=cap, cap_gib=cap * total / 2 ** 30,
              allocated_before_fit_gib=base)
+    fcfg = config.HawkesFitConfig(num_steps=3, batch_size=args.batch, monitor_interval=10 ** 9,
+                                  learning_rate=0.1, l1_penalty=0.01, l1_hinge=0.05, nuc_penalty=0)
+    torch.cuda.reset_peak_memory_stats()
+    out = None
     try:
-        out = model.fit(seq, config.HawkesFitConfig(num_steps=3, batch_size=args.batch, monitor_interval=10 ** 9,
-                                                    learning_rate=0.1, l1_penalty=0.01, l1_hinge=0.05, nuc_penalty=0))
-        r.update(ok=True, epoch_s=out["epoch_times"], peak_gib=out["peak_mem_gpu"] / 2 ** 30, losses=out["losses"])
+        out = model.fit(seq, fcfg)
+        r.update(ok=True, oom=False)
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
-        r.update(ok=False, error=repr(e)[:600], peak_gib=torch.cuda.max_memory_allocated() / 2 ** 30)
+        oom = isinstance(e, torch.cuda.OutOfMemoryError) or "out of memory" in str(e).lower()
+        # only an out-of-memory error counts as a scaling failure; anything else is INCONCLUSIVE (rule 4)
+        r.update(ok=False, oom=oom, error_type=type(e).__name__, error=repr(e)[:600])
+    r.update(peak_allocated_gib=torch.cuda.max_memory_allocated() / 2 ** 30,
+             peak_reserved_gib=torch.cuda.max_memory_reserved() / 2 ** 30)
+    if out is not None:
+        r.update(epoch_s=out.get("epoch_times"), losses=out.get("losses"),
+                 lib_peak_gib=(out["peak_mem_gpu"] / 2 ** 30 if out.get("peak_mem_gpu") is not None else None))
+    r["near_cap"] = bool(r["peak_reserved_gib"] > r["cap_gib"] - 2.0)
     print("MEMORY_ROW", json.dumps(r, default=float), flush=True)
     with open(os.path.join(args.out, f"memory_N{N}.json"), "w") as f:
         json.dump(r, f, indent=1, default=float)
