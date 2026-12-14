@@ -1,0 +1,60 @@
+{
+ "env": {
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "python": "3.12.3",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "device": "cuda",
+  "torch_threads": 16,
+  "numba_threads": 16,
+  "cpus": 16,
+  "cpus_affinity": 16,
+  "numba_max_threads": 16,
+  "numba": "0.61.2",
+  "numpy": "2.2.6"
+ },
+ "hawkes_file": "/root/HawkesTorch/src/hawkes/__init__.py",
+ "HawkesFullRank.__init__": "(self, M: int, gamma: torch.Tensor, init_scale=0.1, gamma_param=False, transformation=Transformation(forward=<built-in function softplus>, inverse=<function _softplus_inv at 0x2b6f34a6bd80>), runtime_config=HawkesRuntimeConfig(deterministic_sim=False, profile_mem_iters=0, profile_mem_entries=100000, check_grad_epsilon=False, detect_anomalies=False, use_autograd_gradients=False, intensity_implementation='parallel', prefix_scan_implementation='blelloch'))",
+ "HawkesFullRank.nll": "(self, seq: hawkes.utils.utils.EventSequence, batch_size: int | None = None)",
+ "HawkesFullRank.fit": "(self, seq: hawkes.utils.utils.EventSequence, fit_config=HawkesFitConfig(num_steps=1000, batch_size=None, monitor_interval=100, learning_rate=0.01, l1_penalty=0.01, l1_hinge=1, nuc_penalty=0.01)) -> list[float]",
+ "HawkesFullRank.intensity_at_events": "(self, seq: hawkes.utils.utils.EventSequence | tuple[float, torch.Tensor, torch.Tensor], batch_prev_state: torch.Tensor | None = None, batch_start: int | None = None, batch_end: int | None = None, return_full_intensity=True, return_last_state=False, return_all_states=False) -> torch.Tensor",
+ "HawkesFullRank.simulate": "(self, until_time: float = inf, max_events: int = 1000) -> hawkes.utils.utils.EventSequence",
+ "HawkesRuntimeConfig": [
+  "deterministic_sim",
+  "profile_mem_iters",
+  "profile_mem_entries",
+  "check_grad_epsilon",
+  "detect_anomalies",
+  "use_autograd_gradients",
+  "intensity_implementation",
+  "prefix_scan_implementation"
+ ],
+ "HawkesFitConfig": [
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate",
+  "l1_penalty",
+  "l1_hinge",
+  "nuc_penalty"
+ ],
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_inv_gamma": [
+   3
+  ],
+  "_inv_mu": [
+   6
+  ],
+  "_inv_alpha": [
+   3,
+   6,
+   6
+  ]
+ }
+}

@@ -1,0 +1,105 @@
+ENV {"torch": "2.7.1+cu128", "cuda": "12.8", "python": "3.12.3", "gpu": "NVIDIA A100-SXM4-80GB", "device": "cuda", "torch_threads": 16, "numba_threads": 16, "cpus": 16, "cpus_affinity": 16, "numba_max_threads": 16, "numba": "0.61.2", "numpy": "2.2.6"}
+{
+ "env": {
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "python": "3.12.3",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "device": "cuda",
+  "torch_threads": 16,
+  "numba_threads": 16,
+  "cpus": 16,
+  "cpus_affinity": 16,
+  "numba_max_threads": 16,
+  "numba": "0.61.2",
+  "numpy": "2.2.6"
+ },
+ "hawkes_file": "/root/HawkesTorch/src/hawkes/__init__.py",
+ "HawkesFullRank.__init__": "(self, M: int, gamma: torch.Tensor, init_scale=0.1, gamma_param=False, transformation=Transformation(forward=<built-in function softplus>, inverse=<function _softplus_inv at 0x2ae2b4d67d80>), runtime_config=HawkesRuntimeConfig(deterministic_sim=False, profile_mem_iters=0, profile_mem_entries=100000, check_grad_epsilon=False, detect_anomalies=False, use_autograd_gradients=False, intensity_implementation='parallel', prefix_scan_implementation='blelloch'))",
+ "HawkesFullRank.nll": "(self, seq: hawkes.utils.utils.EventSequence, batch_size: int | None = None)",
+ "HawkesFullRank.fit": "(self, seq: hawkes.utils.utils.EventSequence, fit_config=HawkesFitConfig(num_steps=1000, batch_size=None, monitor_interval=100, learning_rate=0.01, l1_penalty=0.01, l1_hinge=1, nuc_penalty=0.01)) -> list[float]",
+ "HawkesFullRank.intensity_at_events": "(self, seq: hawkes.utils.utils.EventSequence | tuple[float, torch.Tensor, torch.Tensor], batch_prev_state: torch.Tensor | None = None, batch_start: int | None = None, batch_end: int | None = None, return_full_intensity=True, return_last_state=False, return_all_states=False) -> torch.Tensor",
+ "HawkesFullRank.simulate": "(self, until_time: float = inf, max_events: int = 1000) -> hawkes.utils.utils.EventSequence",
+ "HawkesRuntimeConfig": [
+  "deterministic_sim",
+  "profile_mem_iters",
+  "profile_mem_entries",
+  "check_grad_epsilon",
+  "detect_anomalies",
+  "use_autograd_gradients",
+  "intensity_implementation",
+  "prefix_scan_implementation"
+ ],
+ "HawkesFitConfig": [
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate",
+  "l1_penalty",
+  "l1_hinge",
+  "nuc_penalty"
+ ],
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_inv_gamma": [
+   3
+  ],
+  "_inv_mu": [
+   6
+  ],
+  "_inv_alpha": [
+   3,
+   6,
+   6
+  ]
+ }
+}
+[authors] N=100 seed=0 shift=0 T=1e+05: worst over 10 epochs  loglik=2.20e-07  mu=1.74e-07  alpha=2.31e-04  gamma=2.12e-07  mu_norm=1.36e-07  alpha_norm=2.31e-07  gamma_norm=2.12e-07  mu_ctrl=3.78e-08  alpha_ctrl=4.17e-04  gamma_ctrl=3.51e-07  mu_ctrl_norm=2.75e-08  alpha_ctrl_norm=2.29e-07  gamma_ctrl_norm=3.51e-07  autograd_loglik=2.20e-07  autograd_alpha_norm=2.20e-07  autograd_mu_norm=1.36e-07  autograd_gamma=2.06e-07  autograd_gamma_vs_lib=4.18e-07  authors_seq_loglik=2.67e-04  authors_seq_alpha_norm=2.85e-07  authors_seq_mu_norm=1.36e-07  authors_seq_gamma=3.92e-07  authors_seq_gamma_vs_lib=4.19e-07
+  authors' simulate(): N=100 T=1e+05 last event 56.06 in 0s
+[authors] N=100 seed=1 shift=0 T=1e+05: worst over 10 epochs  loglik=1.60e-07  mu=1.76e-07  alpha=2.90e-05  gamma=3.03e-07  mu_norm=1.32e-07  alpha_norm=2.14e-07  gamma_norm=3.03e-07  mu_ctrl=3.93e-08  alpha_ctrl=3.08e-05  gamma_ctrl=2.12e-07  mu_ctrl_norm=2.78e-08  alpha_ctrl_norm=1.49e-07  gamma_ctrl_norm=2.12e-07  autograd_loglik=1.60e-07  autograd_alpha_norm=1.92e-07  autograd_mu_norm=1.32e-07  autograd_gamma=1.89e-07  autograd_gamma_vs_lib=3.64e-07  authors_seq_loglik=1.58e-04  authors_seq_alpha_norm=1.67e-07  authors_seq_mu_norm=1.32e-07  authors_seq_gamma=5.71e-07  authors_seq_gamma_vs_lib=4.57e-07
+  authors' simulate(): N=100 T=1e+05 last event 69.05 in 0s
+[authors] N=100 seed=2 shift=0 T=1e+05: worst over 10 epochs  loglik=1.15e-07  mu=1.76e-07  alpha=4.73e-05  gamma=4.92e-07  mu_norm=1.29e-07  alpha_norm=2.11e-07  gamma_norm=4.92e-07  mu_ctrl=3.74e-08  alpha_ctrl=8.35e-05  gamma_ctrl=2.94e-07  mu_ctrl_norm=2.46e-08  alpha_ctrl_norm=1.51e-07  gamma_ctrl_norm=2.94e-07  autograd_loglik=1.15e-07  autograd_alpha_norm=2.16e-07  autograd_mu_norm=1.29e-07  autograd_gamma=3.87e-07  autograd_gamma_vs_lib=4.77e-07  authors_seq_loglik=1.93e-04  authors_seq_alpha_norm=1.94e-07  authors_seq_mu_norm=1.29e-07  authors_seq_gamma=2.58e-06  authors_seq_gamma_vs_lib=2.97e-06
+  authors' simulate(): N=100 T=1e+05 last event 18.88 in 0s
+[authors] N=100 seed=3 shift=0 T=1e+05: worst over 10 epochs  loglik=1.64e-07  mu=1.72e-07  alpha=5.41e-05  gamma=3.28e-07  mu_norm=1.22e-07  alpha_norm=1.85e-07  gamma_norm=3.28e-07  mu_ctrl=3.90e-08  alpha_ctrl=4.62e-05  gamma_ctrl=3.65e-07  mu_ctrl_norm=3.14e-08  alpha_ctrl_norm=1.39e-07  gamma_ctrl_norm=3.65e-07  autograd_loglik=1.64e-07  autograd_alpha_norm=1.89e-07  autograd_mu_norm=1.22e-07  autograd_gamma=2.50e-07  autograd_gamma_vs_lib=2.15e-07  authors_seq_loglik=1.49e-05  authors_seq_alpha_norm=2.24e-07  authors_seq_mu_norm=1.22e-07  authors_seq_gamma=3.93e-07  authors_seq_gamma_vs_lib=5.83e-07
+  authors' simulate(): N=100 T=1e+05 last event 22.34 in 0s
+[authors] N=100 seed=4 shift=0 T=1e+05: worst over 10 epochs  loglik=1.30e-07  mu=1.82e-07  alpha=3.06e-04  gamma=1.65e-07  mu_norm=1.41e-07  alpha_norm=1.98e-07  gamma_norm=1.65e-07  mu_ctrl=3.91e-08  alpha_ctrl=1.88e-04  gamma_ctrl=2.57e-07  mu_ctrl_norm=2.51e-08  alpha_ctrl_norm=1.66e-07  gamma_ctrl_norm=2.57e-07  autograd_loglik=1.30e-07  autograd_alpha_norm=2.19e-07  autograd_mu_norm=1.41e-07  autograd_gamma=2.36e-07  autograd_gamma_vs_lib=3.38e-07  authors_seq_loglik=1.35e-04  authors_seq_alpha_norm=2.50e-07  authors_seq_mu_norm=1.41e-07  authors_seq_gamma=4.62e-07  authors_seq_gamma_vs_lib=4.48e-07
+[authors] N=1000 seed=0 shift=0 T=1e+05: worst over 10 epochs  loglik=1.66e-07  mu=2.68e-07  alpha=1.09e-04  gamma=8.50e-07  mu_norm=2.10e-07  alpha_norm=4.38e-07  gamma_norm=8.50e-07  mu_ctrl=3.99e-08  alpha_ctrl=1.21e-05  gamma_ctrl=1.23e-06  mu_ctrl_norm=2.85e-08  alpha_ctrl_norm=4.76e-07  gamma_ctrl_norm=1.23e-06  autograd_loglik=1.66e-07  autograd_alpha_norm=5.56e-07  autograd_mu_norm=2.10e-07  autograd_gamma=3.46e-07  autograd_gamma_vs_lib=8.20e-07  authors_seq_loglik=1.15e-04  authors_seq_alpha_norm=3.24e-07  authors_seq_mu_norm=2.10e-07  authors_seq_gamma=4.54e-06  authors_seq_gamma_vs_lib=4.12e-06
+  authors' simulate(): N=1000 T=1e+05 last event 213 in 0s
+[authors] N=1000 seed=1 shift=0 T=1e+05: worst over 10 epochs  loglik=1.12e-07  mu=2.64e-07  alpha=3.11e-06  gamma=5.57e-07  mu_norm=1.97e-07  alpha_norm=4.65e-07  gamma_norm=5.57e-07  mu_ctrl=3.87e-08  alpha_ctrl=4.83e-06  gamma_ctrl=1.13e-06  mu_ctrl_norm=2.67e-08  alpha_ctrl_norm=4.37e-07  gamma_ctrl_norm=1.13e-06  autograd_loglik=1.12e-07  autograd_alpha_norm=4.78e-07  autograd_mu_norm=1.90e-07  autograd_gamma=5.39e-07  autograd_gamma_vs_lib=5.40e-07  authors_seq_loglik=4.21e-05  authors_seq_alpha_norm=3.77e-07  authors_seq_mu_norm=1.97e-07  authors_seq_gamma=3.53e-06  authors_seq_gamma_vs_lib=4.03e-06
+  authors' simulate(): N=1000 T=1e+05 last event 110.7 in 0s
+[authors] N=1000 seed=2 shift=0 T=1e+05: worst over 10 epochs  loglik=1.36e-07  mu=2.79e-07  alpha=3.67e-06  gamma=1.98e-06  mu_norm=2.00e-07  alpha_norm=4.69e-07  gamma_norm=1.98e-06  mu_ctrl=3.79e-08  alpha_ctrl=5.05e-06  gamma_ctrl=8.47e-07  mu_ctrl_norm=2.53e-08  alpha_ctrl_norm=4.92e-07  gamma_ctrl_norm=8.47e-07  autograd_loglik=1.36e-07  autograd_alpha_norm=6.49e-07  autograd_mu_norm=2.00e-07  autograd_gamma=2.16e-06  autograd_gamma_vs_lib=9.63e-07  authors_seq_loglik=4.49e-05  authors_seq_alpha_norm=5.46e-07  authors_seq_mu_norm=2.00e-07  authors_seq_gamma=8.40e-06  authors_seq_gamma_vs_lib=9.34e-06
+  authors' simulate(): N=1000 T=1e+05 last event 131.1 in 0s
+[authors] N=1000 seed=3 shift=0 T=1e+05: worst over 10 epochs  loglik=1.68e-07  mu=2.24e-07  alpha=5.23e-06  gamma=7.43e-07  mu_norm=2.02e-07  alpha_norm=5.51e-07  gamma_norm=7.43e-07  mu_ctrl=3.85e-08  alpha_ctrl=7.28e-06  gamma_ctrl=9.55e-07  mu_ctrl_norm=2.69e-08  alpha_ctrl_norm=5.90e-07  gamma_ctrl_norm=9.55e-07  autograd_loglik=1.68e-07  autograd_alpha_norm=5.18e-07  autograd_mu_norm=2.02e-07  autograd_gamma=7.02e-07  autograd_gamma_vs_lib=3.23e-07  authors_seq_loglik=6.17e-07  authors_seq_alpha_norm=5.14e-07  authors_seq_mu_norm=2.02e-07  authors_seq_gamma=2.37e-06  authors_seq_gamma_vs_lib=2.89e-06
+  authors' simulate(): N=1000 T=1e+05 last event 111.9 in 0s
+[authors] N=1000 seed=4 shift=0 T=1e+05: worst over 10 epochs  loglik=1.28e-07  mu=2.29e-07  alpha=2.19e-06  gamma=1.35e-06  mu_norm=1.91e-07  alpha_norm=5.35e-07  gamma_norm=1.35e-06  mu_ctrl=3.97e-08  alpha_ctrl=2.67e-06  gamma_ctrl=1.09e-06  mu_ctrl_norm=2.50e-08  alpha_ctrl_norm=5.30e-07  gamma_ctrl_norm=1.09e-06  autograd_loglik=1.28e-07  autograd_alpha_norm=6.24e-07  autograd_mu_norm=1.91e-07  autograd_gamma=1.18e-06  autograd_gamma_vs_lib=5.16e-07  authors_seq_loglik=1.64e-05  authors_seq_alpha_norm=4.20e-07  authors_seq_mu_norm=1.98e-07  authors_seq_gamma=4.54e-06  authors_seq_gamma_vs_lib=3.19e-06
+  authors' simulate(): N=10000 T=1e+05 last event 1690 in 2s
+[authors] N=10000 seed=0 shift=0 T=1e+05: worst over 10 epochs  loglik=1.18e-06  mu=1.46e-07  alpha=6.27e-06  gamma=2.98e-06  mu_norm=1.01e-07  alpha_norm=1.65e-06  gamma_norm=2.98e-06  mu_ctrl=1.06e-07  alpha_ctrl=6.57e-06  gamma_ctrl=2.43e-06  mu_ctrl_norm=5.31e-08  alpha_ctrl_norm=1.68e-06  gamma_ctrl_norm=2.43e-06  autograd_loglik=1.18e-06  autograd_alpha_norm=1.61e-06  autograd_mu_norm=1.07e-07  autograd_gamma=1.67e-06  autograd_gamma_vs_lib=2.03e-06  authors_seq_loglik=6.82e-05  authors_seq_alpha_norm=5.50e-07  authors_seq_mu_norm=1.01e-07  authors_seq_gamma=2.59e-05  authors_seq_gamma_vs_lib=2.56e-05
+  authors' simulate(): N=10000 T=1e+05 last event 1084 in 2s
+[authors] N=10000 seed=1 shift=0 T=1e+05: worst over 10 epochs  loglik=2.02e-06  mu=2.02e-07  alpha=4.47e-06  gamma=2.28e-06  mu_norm=1.10e-07  alpha_norm=1.66e-06  gamma_norm=2.28e-06  mu_ctrl=6.61e-08  alpha_ctrl=4.42e-06  gamma_ctrl=2.28e-06  mu_ctrl_norm=3.42e-08  alpha_ctrl_norm=1.69e-06  gamma_ctrl_norm=2.28e-06  autograd_loglik=2.02e-06  autograd_alpha_norm=1.84e-06  autograd_mu_norm=1.10e-07  autograd_gamma=2.12e-06  autograd_gamma_vs_lib=3.81e-06  authors_seq_loglik=5.04e-05  authors_seq_alpha_norm=5.54e-07  authors_seq_mu_norm=1.10e-07  authors_seq_gamma=2.57e-05  authors_seq_gamma_vs_lib=2.42e-05
+  authors' simulate(): N=10000 T=1e+05 last event 709.8 in 2s
+[authors] N=10000 seed=2 shift=0 T=1e+05: worst over 10 epochs  loglik=9.55e-06  mu=1.67e-07  alpha=5.75e-06  gamma=4.91e-06  mu_norm=1.00e-07  alpha_norm=1.63e-06  gamma_norm=4.91e-06  mu_ctrl=5.75e-08  alpha_ctrl=7.10e-06  gamma_ctrl=3.38e-06  mu_ctrl_norm=3.11e-08  alpha_ctrl_norm=1.60e-06  gamma_ctrl_norm=3.38e-06  autograd_loglik=9.55e-06  autograd_alpha_norm=1.65e-06  autograd_mu_norm=1.00e-07  autograd_gamma=3.98e-06  autograd_gamma_vs_lib=9.96e-07  authors_seq_loglik=7.98e-05  authors_seq_alpha_norm=6.72e-07  authors_seq_mu_norm=1.00e-07  authors_seq_gamma=3.07e-05  authors_seq_gamma_vs_lib=3.36e-05
+  authors' simulate(): N=10000 T=1e+05 last event 1357 in 2s
+[authors] N=10000 seed=3 shift=0 T=1e+05: worst over 10 epochs  loglik=9.73e-07  mu=1.92e-07  alpha=4.71e-06  gamma=3.79e-06  mu_norm=1.11e-07  alpha_norm=1.63e-06  gamma_norm=3.79e-06  mu_ctrl=5.56e-08  alpha_ctrl=4.74e-06  gamma_ctrl=2.36e-06  mu_ctrl_norm=2.84e-08  alpha_ctrl_norm=1.59e-06  gamma_ctrl_norm=2.36e-06  autograd_loglik=9.73e-07  autograd_alpha_norm=1.55e-06  autograd_mu_norm=1.11e-07  autograd_gamma=2.09e-06  autograd_gamma_vs_lib=2.65e-06  authors_seq_loglik=5.48e-05  authors_seq_alpha_norm=5.51e-07  authors_seq_mu_norm=1.11e-07  authors_seq_gamma=3.23e-05  authors_seq_gamma_vs_lib=3.53e-05
+  authors' simulate(): N=10000 T=1e+05 last event 1139 in 2s
+[authors] N=10000 seed=4 shift=0 T=1e+05: worst over 10 epochs  loglik=8.61e-07  mu=1.31e-07  alpha=6.28e-06  gamma=4.24e-06  mu_norm=9.53e-08  alpha_norm=1.81e-06  gamma_norm=4.24e-06  mu_ctrl=6.86e-08  alpha_ctrl=6.07e-06  gamma_ctrl=2.46e-06  mu_ctrl_norm=4.31e-08  alpha_ctrl_norm=1.79e-06  gamma_ctrl_norm=2.46e-06  autograd_loglik=8.61e-07  autograd_alpha_norm=1.82e-06  autograd_mu_norm=9.53e-08  autograd_gamma=3.04e-06  autograd_gamma_vs_lib=2.07e-06  authors_seq_loglik=6.26e-05  authors_seq_alpha_norm=5.96e-07  authors_seq_mu_norm=9.53e-08  authors_seq_gamma=5.46e-05  authors_seq_gamma_vs_lib=5.14e-05
+  authors' simulate(): N=100000 T=1e+05 last event 1.206e+04 in 27s
+[authors] N=100000 seed=0 shift=0 T=1e+05: worst over 10 epochs  loglik=8.00e-04  mu=7.59e-07  alpha=1.65e-05  gamma=8.08e-06  mu_norm=4.34e-07  alpha_norm=4.79e-06  gamma_norm=8.08e-06  mu_ctrl=2.26e-06  alpha_ctrl=1.57e-05  gamma_ctrl=1.06e-05  mu_ctrl_norm=7.91e-07  alpha_ctrl_norm=4.79e-06  gamma_ctrl_norm=1.06e-05  autograd_loglik=8.00e-04  autograd_alpha_norm=5.71e-06  autograd_mu_norm=4.53e-07  autograd_gamma=4.77e-06  autograd_gamma_vs_lib=7.32e-06
+  authors' simulate(): N=100000 T=1e+05 last event 1.058e+04 in 27s
+[authors] N=100000 seed=1 shift=0 T=1e+05: worst over 10 epochs  loglik=1.34e-04  mu=7.61e-07  alpha=1.65e-05  gamma=1.28e-05  mu_norm=4.28e-07  alpha_norm=5.01e-06  gamma_norm=1.28e-05  mu_ctrl=3.02e-06  alpha_ctrl=1.67e-05  gamma_ctrl=5.66e-06  mu_ctrl_norm=8.35e-07  alpha_ctrl_norm=5.04e-06  gamma_ctrl_norm=5.66e-06  autograd_loglik=1.34e-04  autograd_alpha_norm=4.58e-06  autograd_mu_norm=4.08e-07  autograd_gamma=1.03e-05  autograd_gamma_vs_lib=1.19e-05
+  authors' simulate(): N=100000 T=1e+05 last event 1.05e+04 in 27s
+[authors] N=100000 seed=2 shift=0 T=1e+05: worst over 10 epochs  loglik=2.55e-05  mu=6.43e-07  alpha=2.00e-05  gamma=1.05e-05  mu_norm=3.92e-07  alpha_norm=5.38e-06  gamma_norm=1.05e-05  mu_ctrl=2.54e-06  alpha_ctrl=2.03e-05  gamma_ctrl=9.06e-06  mu_ctrl_norm=8.15e-07  alpha_ctrl_norm=5.33e-06  gamma_ctrl_norm=9.06e-06  autograd_loglik=2.55e-05  autograd_alpha_norm=5.11e-06  autograd_mu_norm=4.04e-07  autograd_gamma=3.72e-06  autograd_gamma_vs_lib=8.57e-06
+  authors' simulate(): N=100000 T=1e+05 last event 1.218e+04 in 26s
+[authors] N=100000 seed=3 shift=0 T=1e+05: worst over 10 epochs  loglik=1.06e-05  mu=6.97e-07  alpha=2.36e-05  gamma=8.38e-06  mu_norm=4.07e-07  alpha_norm=5.23e-06  gamma_norm=8.38e-06  mu_ctrl=3.09e-06  alpha_ctrl=2.41e-05  gamma_ctrl=9.10e-06  mu_ctrl_norm=7.05e-07  alpha_ctrl_norm=5.22e-06  gamma_ctrl_norm=9.10e-06  autograd_loglik=1.06e-05  autograd_alpha_norm=5.37e-06  autograd_mu_norm=3.98e-07  autograd_gamma=3.34e-06  autograd_gamma_vs_lib=6.19e-06
+  authors' simulate(): N=100000 T=1e+05 last event 1.13e+04 in 27s
+[authors] N=100000 seed=4 shift=0 T=1e+05: worst over 10 epochs  loglik=3.72e-05  mu=7.47e-07  alpha=1.93e-05  gamma=8.77e-06  mu_norm=4.21e-07  alpha_norm=5.21e-06  gamma_norm=8.77e-06  mu_ctrl=2.15e-06  alpha_ctrl=1.96e-05  gamma_ctrl=1.01e-05  mu_ctrl_norm=7.44e-07  alpha_ctrl_norm=5.24e-06  gamma_ctrl_norm=1.01e-05  autograd_loglik=3.72e-05  autograd_alpha_norm=5.09e-06  autograd_mu_norm=4.23e-07  autograd_gamma=4.52e-06  autograd_gamma_vs_lib=7.23e-06
+SUMMARY worst over seeds x epochs (Appendix D bounds: intensity 1e-5, gradients 1e-4); rule_* = number of rows where the library error exceeds 1e-4 while my float32 control at the same iterate stays below 1e-4
+  authors N=100 shift=0        rows=50 errors=0 rule_mu_norm=0  rule_alpha_norm=0  rule_gamma_norm=0  rule_gamma_maxrel=0  loglik=2.20e-07  mu=1.82e-07  alpha=3.06e-04  gamma=4.92e-07  mu_norm=1.41e-07  alpha_norm=2.31e-07  gamma_norm=4.92e-07  mu_ctrl=3.93e-08  alpha_ctrl=4.17e-04  gamma_ctrl=3.65e-07  mu_ctrl_norm=3.14e-08  alpha_ctrl_norm=2.29e-07  gamma_ctrl_norm=3.65e-07  autograd_loglik=2.20e-07  autograd_alpha_norm=2.20e-07  autograd_mu_norm=1.41e-07  autograd_gamma=3.87e-07  autograd_gamma_vs_lib=4.77e-07  authors_seq_loglik=2.67e-04  authors_seq_alpha_norm=2.85e-07  authors_seq_mu_norm=1.41e-07  authors_seq_gamma=2.58e-06  authors_seq_gamma_vs_lib=2.97e-06
+  authors N=1000 shift=0       rows=50 errors=0 rule_mu_norm=0  rule_alpha_norm=0  rule_gamma_norm=0  rule_gamma_maxrel=0  loglik=1.68e-07  mu=2.79e-07  alpha=1.09e-04  gamma=1.98e-06  mu_norm=2.10e-07  alpha_norm=5.51e-07  gamma_norm=1.98e-06  mu_ctrl=3.99e-08  alpha_ctrl=1.21e-05  gamma_ctrl=1.23e-06  mu_ctrl_norm=2.85e-08  alpha_ctrl_norm=5.90e-07  gamma_ctrl_norm=1.23e-06  autograd_loglik=1.68e-07  autograd_alpha_norm=6.49e-07  autograd_mu_norm=2.10e-07  autograd_gamma=2.16e-06  autograd_gamma_vs_lib=9.63e-07  authors_seq_loglik=1.15e-04  authors_seq_alpha_norm=5.46e-07  authors_seq_mu_norm=2.10e-07  authors_seq_gamma=8.40e-06  authors_seq_gamma_vs_lib=9.34e-06
+  authors N=10000 shift=0      rows=50 errors=0 rule_mu_norm=0  rule_alpha_norm=0  rule_gamma_norm=0  rule_gamma_maxrel=0  loglik=9.55e-06  mu=2.02e-07  alpha=6.28e-06  gamma=4.91e-06  mu_norm=1.11e-07  alpha_norm=1.81e-06  gamma_norm=4.91e-06  mu_ctrl=1.06e-07  alpha_ctrl=7.10e-06  gamma_ctrl=3.38e-06  mu_ctrl_norm=5.31e-08  alpha_ctrl_norm=1.79e-06  gamma_ctrl_norm=3.38e-06  autograd_loglik=9.55e-06  autograd_alpha_norm=1.84e-06  autograd_mu_norm=1.11e-07  autograd_gamma=3.98e-06  autograd_gamma_vs_lib=3.81e-06  authors_seq_loglik=7.98e-05  authors_seq_alpha_norm=6.72e-07  authors_seq_mu_norm=1.11e-07  authors_seq_gamma=5.46e-05  authors_seq_gamma_vs_lib=5.14e-05
+  authors N=100000 shift=0     rows=50 errors=0 rule_mu_norm=0  rule_alpha_norm=0  rule_gamma_norm=0  rule_gamma_maxrel=0  loglik=8.00e-04  mu=7.61e-07  alpha=2.36e-05  gamma=1.28e-05  mu_norm=4.34e-07  alpha_norm=5.38e-06  gamma_norm=1.28e-05  mu_ctrl=3.09e-06  alpha_ctrl=2.41e-05  gamma_ctrl=1.06e-05  mu_ctrl_norm=8.35e-07  alpha_ctrl_norm=5.33e-06  gamma_ctrl_norm=1.06e-05  autograd_loglik=8.00e-04  autograd_alpha_norm=5.71e-06  autograd_mu_norm=4.53e-07  autograd_gamma=1.03e-05  autograd_gamma_vs_lib=1.19e-05
+DONE accuracy

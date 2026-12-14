@@ -1,0 +1,197 @@
+ENV {"torch": "2.7.1+cu128", "cuda": "12.8", "python": "3.12.3", "gpu": "NVIDIA A100-SXM4-80GB", "device": "cuda", "torch_threads": 16, "numba_threads": 16, "cpus": 16, "cpus_affinity": 16, "numba_max_threads": 16, "numba": "0.61.2", "numpy": "2.2.6"}
++ /opt/h3/bin/python /root/h3/falsify/hawkes_paper_bench.py --mode memory_one --out results/memory --ns 16777216 --batch 524288 --mem_cap_gib 79.0 --cache sim_cache
+ENV {"torch": "2.7.1+cu128", "cuda": "12.8", "python": "3.12.3", "gpu": "NVIDIA A100-SXM4-80GB", "device": "cuda", "torch_threads": 16, "numba_threads": 16, "cpus": 16, "cpus_affinity": 16, "numba_max_threads": 16, "numba": "0.61.2", "numpy": "2.2.6"}
+{
+ "env": {
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "python": "3.12.3",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "device": "cuda",
+  "torch_threads": 16,
+  "numba_threads": 16,
+  "cpus": 16,
+  "cpus_affinity": 16,
+  "numba_max_threads": 16,
+  "numba": "0.61.2",
+  "numpy": "2.2.6"
+ },
+ "hawkes_file": "/root/HawkesTorch/src/hawkes/__init__.py",
+ "HawkesFullRank.__init__": "(self, M: int, gamma: torch.Tensor, init_scale=0.1, gamma_param=False, transformation=Transformation(forward=<built-in function softplus>, inverse=<function _softplus_inv at 0x2ad7e5d6bd80>), runtime_config=HawkesRuntimeConfig(deterministic_sim=False, profile_mem_iters=0, profile_mem_entries=100000, check_grad_epsilon=False, detect_anomalies=False, use_autograd_gradients=False, intensity_implementation='parallel', prefix_scan_implementation='blelloch'))",
+ "HawkesFullRank.nll": "(self, seq: hawkes.utils.utils.EventSequence, batch_size: int | None = None)",
+ "HawkesFullRank.fit": "(self, seq: hawkes.utils.utils.EventSequence, fit_config=HawkesFitConfig(num_steps=1000, batch_size=None, monitor_interval=100, learning_rate=0.01, l1_penalty=0.01, l1_hinge=1, nuc_penalty=0.01)) -> list[float]",
+ "HawkesFullRank.intensity_at_events": "(self, seq: hawkes.utils.utils.EventSequence | tuple[float, torch.Tensor, torch.Tensor], batch_prev_state: torch.Tensor | None = None, batch_start: int | None = None, batch_end: int | None = None, return_full_intensity=True, return_last_state=False, return_all_states=False) -> torch.Tensor",
+ "HawkesFullRank.simulate": "(self, until_time: float = inf, max_events: int = 1000) -> hawkes.utils.utils.EventSequence",
+ "HawkesRuntimeConfig": [
+  "deterministic_sim",
+  "profile_mem_iters",
+  "profile_mem_entries",
+  "check_grad_epsilon",
+  "detect_anomalies",
+  "use_autograd_gradients",
+  "intensity_implementation",
+  "prefix_scan_implementation"
+ ],
+ "HawkesFitConfig": [
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate",
+  "l1_penalty",
+  "l1_hinge",
+  "nuc_penalty"
+ ],
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_inv_gamma": [
+   3
+  ],
+  "_inv_mu": [
+   6
+  ],
+  "_inv_alpha": [
+   3,
+   6,
+   6
+  ]
+ }
+}
+Resetting CUDA peak memory stats, device was "cuda:0"
+MEMORY_ROW {"N": 16777216, "M": 1000, "K": 3, "batch": 524288, "cap_fraction": 0.9965046701917658, "cap_gib": 79.0, "allocated_before_fit_gib": 0.19922304153442383, "ok": true, "oom": false, "peak_allocated_gib": 45.57007122039795, "peak_reserved_gib": 56.318359375, "epoch_s": [33.554537640000035, 33.406095709000056, 33.41280224299999], "losses": [568.2315673828125, 596.27978515625, 631.794921875], "lib_peak_gib": 45.57007122039795, "near_cap": false}
+DONE memory_one
++ /opt/h3/bin/python /root/h3/falsify/hawkes_paper_bench.py --mode memory_one --out results/memory --ns 33554432 --batch 524288 --mem_cap_gib 79.0 --cache sim_cache
+ENV {"torch": "2.7.1+cu128", "cuda": "12.8", "python": "3.12.3", "gpu": "NVIDIA A100-SXM4-80GB", "device": "cuda", "torch_threads": 16, "numba_threads": 16, "cpus": 16, "cpus_affinity": 16, "numba_max_threads": 16, "numba": "0.61.2", "numpy": "2.2.6"}
+{
+ "env": {
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "python": "3.12.3",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "device": "cuda",
+  "torch_threads": 16,
+  "numba_threads": 16,
+  "cpus": 16,
+  "cpus_affinity": 16,
+  "numba_max_threads": 16,
+  "numba": "0.61.2",
+  "numpy": "2.2.6"
+ },
+ "hawkes_file": "/root/HawkesTorch/src/hawkes/__init__.py",
+ "HawkesFullRank.__init__": "(self, M: int, gamma: torch.Tensor, init_scale=0.1, gamma_param=False, transformation=Transformation(forward=<built-in function softplus>, inverse=<function _softplus_inv at 0x2b37ac767d80>), runtime_config=HawkesRuntimeConfig(deterministic_sim=False, profile_mem_iters=0, profile_mem_entries=100000, check_grad_epsilon=False, detect_anomalies=False, use_autograd_gradients=False, intensity_implementation='parallel', prefix_scan_implementation='blelloch'))",
+ "HawkesFullRank.nll": "(self, seq: hawkes.utils.utils.EventSequence, batch_size: int | None = None)",
+ "HawkesFullRank.fit": "(self, seq: hawkes.utils.utils.EventSequence, fit_config=HawkesFitConfig(num_steps=1000, batch_size=None, monitor_interval=100, learning_rate=0.01, l1_penalty=0.01, l1_hinge=1, nuc_penalty=0.01)) -> list[float]",
+ "HawkesFullRank.intensity_at_events": "(self, seq: hawkes.utils.utils.EventSequence | tuple[float, torch.Tensor, torch.Tensor], batch_prev_state: torch.Tensor | None = None, batch_start: int | None = None, batch_end: int | None = None, return_full_intensity=True, return_last_state=False, return_all_states=False) -> torch.Tensor",
+ "HawkesFullRank.simulate": "(self, until_time: float = inf, max_events: int = 1000) -> hawkes.utils.utils.EventSequence",
+ "HawkesRuntimeConfig": [
+  "deterministic_sim",
+  "profile_mem_iters",
+  "profile_mem_entries",
+  "check_grad_epsilon",
+  "detect_anomalies",
+  "use_autograd_gradients",
+  "intensity_implementation",
+  "prefix_scan_implementation"
+ ],
+ "HawkesFitConfig": [
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate",
+  "l1_penalty",
+  "l1_hinge",
+  "nuc_penalty"
+ ],
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_inv_gamma": [
+   3
+  ],
+  "_inv_mu": [
+   6
+  ],
+  "_inv_alpha": [
+   3,
+   6,
+   6
+  ]
+ }
+}
+Resetting CUDA peak memory stats, device was "cuda:0"
+MEMORY_ROW {"N": 33554432, "M": 1000, "K": 3, "batch": 524288, "cap_fraction": 0.9965046701917658, "cap_gib": 79.0, "allocated_before_fit_gib": 0.38672304153442383, "ok": true, "oom": false, "peak_allocated_gib": 46.06923007965088, "peak_reserved_gib": 56.884765625, "epoch_s": [66.95347709899988, 66.76172554599998, 66.75320627100018], "losses": [568.2268676757812, 596.2752685546875, 631.7910766601562], "lib_peak_gib": 46.06923007965088, "near_cap": false}
+DONE memory_one
++ /opt/h3/bin/python /root/h3/falsify/hawkes_paper_bench.py --mode memory_one --out results/memory --ns 67108864 --batch 524288 --mem_cap_gib 79.0 --cache sim_cache
+ENV {"torch": "2.7.1+cu128", "cuda": "12.8", "python": "3.12.3", "gpu": "NVIDIA A100-SXM4-80GB", "device": "cuda", "torch_threads": 16, "numba_threads": 16, "cpus": 16, "cpus_affinity": 16, "numba_max_threads": 16, "numba": "0.61.2", "numpy": "2.2.6"}
+{
+ "env": {
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "python": "3.12.3",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "device": "cuda",
+  "torch_threads": 16,
+  "numba_threads": 16,
+  "cpus": 16,
+  "cpus_affinity": 16,
+  "numba_max_threads": 16,
+  "numba": "0.61.2",
+  "numpy": "2.2.6"
+ },
+ "hawkes_file": "/root/HawkesTorch/src/hawkes/__init__.py",
+ "HawkesFullRank.__init__": "(self, M: int, gamma: torch.Tensor, init_scale=0.1, gamma_param=False, transformation=Transformation(forward=<built-in function softplus>, inverse=<function _softplus_inv at 0x2b1d9306bd80>), runtime_config=HawkesRuntimeConfig(deterministic_sim=False, profile_mem_iters=0, profile_mem_entries=100000, check_grad_epsilon=False, detect_anomalies=False, use_autograd_gradients=False, intensity_implementation='parallel', prefix_scan_implementation='blelloch'))",
+ "HawkesFullRank.nll": "(self, seq: hawkes.utils.utils.EventSequence, batch_size: int | None = None)",
+ "HawkesFullRank.fit": "(self, seq: hawkes.utils.utils.EventSequence, fit_config=HawkesFitConfig(num_steps=1000, batch_size=None, monitor_interval=100, learning_rate=0.01, l1_penalty=0.01, l1_hinge=1, nuc_penalty=0.01)) -> list[float]",
+ "HawkesFullRank.intensity_at_events": "(self, seq: hawkes.utils.utils.EventSequence | tuple[float, torch.Tensor, torch.Tensor], batch_prev_state: torch.Tensor | None = None, batch_start: int | None = None, batch_end: int | None = None, return_full_intensity=True, return_last_state=False, return_all_states=False) -> torch.Tensor",
+ "HawkesFullRank.simulate": "(self, until_time: float = inf, max_events: int = 1000) -> hawkes.utils.utils.EventSequence",
+ "HawkesRuntimeConfig": [
+  "deterministic_sim",
+  "profile_mem_iters",
+  "profile_mem_entries",
+  "check_grad_epsilon",
+  "detect_anomalies",
+  "use_autograd_gradients",
+  "intensity_implementation",
+  "prefix_scan_implementation"
+ ],
+ "HawkesFitConfig": [
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate",
+  "l1_penalty",
+  "l1_hinge",
+  "nuc_penalty"
+ ],
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_inv_gamma": [
+   3
+  ],
+  "_inv_mu": [
+   6
+  ],
+  "_inv_alpha": [
+   3,
+   6,
+   6
+  ]
+ }
+}
+Resetting CUDA peak memory stats, device was "cuda:0"
+MEMORY_ROW {"N": 67108864, "M": 1000, "K": 3, "batch": 524288, "cap_fraction": 0.9965046701917658, "cap_gib": 79.0, "allocated_before_fit_gib": 0.7611804008483887, "ok": true, "oom": false, "peak_allocated_gib": 47.06735801696777, "peak_reserved_gib": 58.005859375, "epoch_s": [133.5918388780001, 133.36076408100053, 133.34015776199976], "losses": [568.2056884765625, 596.253662109375, 631.7680053710938], "lib_peak_gib": 47.06735801696777, "near_cap": false}
+DONE memory_one
+DONE memory

@@ -1,0 +1,121 @@
+ENV {"torch": "2.7.1+cpu", "cuda": null, "python": "3.12.3", "gpu": null, "device": "cpu", "torch_threads": 31, "numba_threads": 31, "cpus": 31, "cpus_affinity": 31, "numba_max_threads": 31, "numba": "0.61.2", "numpy": "2.2.6"}
+
+== N=32768 M=1000 K=3 T=2943.0
+{
+ "env": {
+  "torch": "2.7.1+cpu",
+  "cuda": null,
+  "python": "3.12.3",
+  "gpu": null,
+  "device": "cpu",
+  "torch_threads": 31,
+  "numba_threads": 31,
+  "cpus": 31,
+  "cpus_affinity": 31,
+  "numba_max_threads": 31,
+  "numba": "0.61.2",
+  "numpy": "2.2.6"
+ },
+ "hawkes_file": "/root/HawkesTorch/src/hawkes/__init__.py",
+ "HawkesFullRank.__init__": "(self, M: int, gamma: torch.Tensor, init_scale=0.1, gamma_param=False, transformation=Transformation(forward=<built-in function softplus>, inverse=<function _softplus_inv at 0x7f43e1c60fe0>), runtime_config=HawkesRuntimeConfig(deterministic_sim=False, profile_mem_iters=0, profile_mem_entries=100000, check_grad_epsilon=False, detect_anomalies=False, use_autograd_gradients=False, intensity_implementation='parallel', prefix_scan_implementation='blelloch'))",
+ "HawkesFullRank.nll": "(self, seq: hawkes.utils.utils.EventSequence, batch_size: int | None = None)",
+ "HawkesFullRank.fit": "(self, seq: hawkes.utils.utils.EventSequence, fit_config=HawkesFitConfig(num_steps=1000, batch_size=None, monitor_interval=100, learning_rate=0.01, l1_penalty=0.01, l1_hinge=1, nuc_penalty=0.01)) -> list[float]",
+ "HawkesFullRank.intensity_at_events": "(self, seq: hawkes.utils.utils.EventSequence | tuple[float, torch.Tensor, torch.Tensor], batch_prev_state: torch.Tensor | None = None, batch_start: int | None = None, batch_end: int | None = None, return_full_intensity=True, return_last_state=False, return_all_states=False) -> torch.Tensor",
+ "HawkesFullRank.simulate": "(self, until_time: float = inf, max_events: int = 1000) -> hawkes.utils.utils.EventSequence",
+ "HawkesRuntimeConfig": [
+  "deterministic_sim",
+  "profile_mem_iters",
+  "profile_mem_entries",
+  "check_grad_epsilon",
+  "detect_anomalies",
+  "use_autograd_gradients",
+  "intensity_implementation",
+  "prefix_scan_implementation"
+ ],
+ "HawkesFitConfig": [
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate",
+  "l1_penalty",
+  "l1_hinge",
+  "nuc_penalty"
+ ],
+ "convention_check": {
+  "L_lib": -648.4254360198975,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_inv_gamma": [
+   3
+  ],
+  "_inv_mu": [
+   6
+  ],
+  "_inv_alpha": [
+   3,
+   6,
+   6
+  ]
+ }
+}
+  lib_manual_cpu_blelloch          median 2.2397 s/epoch over 9 (min 2.1530, max 2.3313) torch threads=31
+  lib_manual_cpu_hillis_steele     median 6.2824 s/epoch over 9 (min 6.2220, max 6.3608) torch threads=31
+  my_cpu_float32_1thread           median 0.0493 s/epoch over 9 (min 0.0461, max 0.0597) threads=1
+  my_cpu_float32_allthreads        median 0.0905 s/epoch over 9 (min 0.0858, max 0.0949) threads=31
+
+== N=65536 M=1000 K=3 T=5830.4
+  lib_manual_cpu_blelloch          median 4.4503 s/epoch over 9 (min 4.3366, max 4.5749) torch threads=31
+  lib_manual_cpu_hillis_steele     median 12.6395 s/epoch over 9 (min 12.4432, max 12.8901) torch threads=31
+  my_cpu_float32_1thread           median 0.0752 s/epoch over 9 (min 0.0730, max 0.0806) threads=1
+  my_cpu_float32_allthreads        median 0.1010 s/epoch over 9 (min 0.0980, max 0.1043) threads=31
+
+== N=131072 M=1000 K=3 T=11703.2
+  lib_manual_cpu_blelloch          median 8.5509 s/epoch over 9 (min 8.5017, max 8.6317) torch threads=31
+  lib_manual_cpu_hillis_steele     median 24.9205 s/epoch over 9 (min 24.7997, max 25.0752) torch threads=31
+  my_cpu_float32_1thread           median 0.1301 s/epoch over 9 (min 0.1251, max 0.1364) threads=1
+  my_cpu_float32_allthreads        median 0.1228 s/epoch over 9 (min 0.1207, max 0.1335) threads=31
+
+== N=262144 M=1000 K=3 T=23439.8
+  lib_manual_cpu_blelloch          median 16.3608 s/epoch over 9 (min 16.1769, max 16.5207) torch threads=31
+  lib_manual_cpu_hillis_steele     median 51.3259 s/epoch over 9 (min 49.8633, max 51.7837) torch threads=31
+  my_cpu_float32_1thread           median 0.2304 s/epoch over 9 (min 0.2266, max 0.2388) threads=1
+  my_cpu_float32_allthreads        median 0.1667 s/epoch over 9 (min 0.1593, max 0.1794) threads=31
+
+== N=524288 M=1000 K=3 T=46805.3
+  my_cpu_float32_1thread           median 0.4549 s/epoch over 9 (min 0.4318, max 0.5188) threads=1
+  my_cpu_float32_allthreads        median 0.2555 s/epoch over 9 (min 0.2430, max 0.2620) threads=31
+  authors_sequential_cpu N=4096 threads=1: 1.60 s/epoch
+  authors_sequential_cpu N=4096 threads=31: 1.55 s/epoch
+  authors_sequential_cpu N=8192 threads=1: 2.97 s/epoch
+  authors_sequential_cpu N=8192 threads=31: 3.05 s/epoch
+  authors_sequential_cpu N=16384 threads=1: 6.00 s/epoch
+  authors_sequential_cpu N=16384 threads=31: 6.28 s/epoch
+SUMMARY (median s/epoch)
+  cpu_vm N=32768 lib_manual_cpu_blelloch              2.2397
+  cpu_vm N=32768 lib_manual_cpu_hillis_steele         6.2824
+  cpu_vm N=32768 my_cpu_float32_1thread               0.0493
+  cpu_vm N=32768 my_cpu_float32_allthreads            0.0905
+  cpu_vm N=65536 lib_manual_cpu_blelloch              4.4503
+  cpu_vm N=65536 lib_manual_cpu_hillis_steele         12.6395
+  cpu_vm N=65536 my_cpu_float32_1thread               0.0752
+  cpu_vm N=65536 my_cpu_float32_allthreads            0.1010
+  cpu_vm N=131072 lib_manual_cpu_blelloch              8.5509
+  cpu_vm N=131072 lib_manual_cpu_hillis_steele         24.9205
+  cpu_vm N=131072 my_cpu_float32_1thread               0.1301
+  cpu_vm N=131072 my_cpu_float32_allthreads            0.1228
+  cpu_vm N=262144 lib_manual_cpu_blelloch              16.3608
+  cpu_vm N=262144 lib_manual_cpu_hillis_steele         51.3259
+  cpu_vm N=262144 my_cpu_float32_1thread               0.2304
+  cpu_vm N=262144 my_cpu_float32_allthreads            0.1667
+  cpu_vm N=524288 my_cpu_float32_1thread               0.4549
+  cpu_vm N=524288 my_cpu_float32_allthreads            0.2555
+  cpu_vm N=4096 authors_sequential_cpu_1threads      1.5962
+  cpu_vm N=4096 authors_sequential_cpu_31threads     1.5471
+  cpu_vm N=8192 authors_sequential_cpu_1threads      2.9686
+  cpu_vm N=8192 authors_sequential_cpu_31threads     3.0517
+  cpu_vm N=16384 authors_sequential_cpu_1threads      5.9978
+  cpu_vm N=16384 authors_sequential_cpu_31threads     6.2782
+DONE cpu

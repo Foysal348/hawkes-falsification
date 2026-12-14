@@ -1,5 +1,14 @@
 # Falsification: Hawkes processes on GPU (arXiv 2604.01342)
 
+**Run 3 verdict, for the paper-time code (ae72972, A100 80GB as in the paper).** Each clause is judged by the rules I committed before the run (section "Run 3" below):
+- **Speed: FALSIFIED, strong.** On the GPU, the library is *slower* than my multicore CPU recurrence: 0.28x at N = 131072 and 0.21x at N = 262144. The rule requires at least 10x.
+- **Scaling: NOT falsified.** `fit()` runs at N = 2^25 and at N = 2^26 with a 47.07 GiB peak; the paper reports 47.31 GiB. The out-of-memory error I found at 7ec4349 is therefore a later regression.
+- **Accuracy: FALSIFIED on my data, moderate.** On my data at shift 0, the γ-gradient exceeds 1e-4 where my float32 control stays below it:
+  - at N = 10^5, 44 of 50 rows (max-rel);
+  - at N = 10^6, 50 of 50 rows, also in norm (2.4e-3 against the control's 4.0e-5).
+  
+  On the authors' own simulator setting it passes at every N (0 rows).
+
 **Correction (2026-12-14).** Earlier versions of this README said the claim card pins commit 7ec4349. It does not: the card names no commit. 7ec4349 was the repository HEAD when I screened the paper (30 Oct 2026). The paper-time code is, by the authors' own branch name, `old/paper-version`, commit **ae72972** (8 Dec 2025, before arXiv v1). Run 3 (below, decision rules fixed before it starts) tests ae72972 directly; until its results are in, the verdict below applies to 7ec4349 only.
 
 **Run 2 verdict (commit 7ec4349): the claim card's falsification criterion is met on all three clauses.** This is a verdict on that commit, not on the paper-time code or on later commits. In detail:
@@ -28,6 +37,49 @@ Rules (per clause, for ae72972):
 2. **Scaling.** The library's own `fit()` at N = 2^24, 2^25 and 2^26 (M = 1000, K = 3, batch 2^19, 3 steps; the paper's scaling figure goes to 2^26 with batch 2^19 and reports a 47.31 GiB peak), each in a fresh process, allocator capped at 79 GiB. **FALSIFIED (scaling)** if it fails at N = 2^25 with an out-of-memory error. Any other exception is INCONCLUSIVE under rule 4 (it may be my harness). Peak allocated and peak reserved memory are both recorded, and a run within 2 GiB of the cap is flagged. N = 2^26 is reported against the paper's own 47.31 GiB figure but does not change the verdict on its own. If 2^25 succeeds, the scaling clause is **not** falsified for the paper code, and the 7ec4349 out-of-memory is a later regression; I will state that.
 3. **Accuracy.** M = 10, K = 3, 5 seeds × 10 epochs, N = 10^2…10^6 on my data and 10^2…10^5 on the authors' own simulator setting with the authors' initial point. **FALSIFIED (accuracy)** if, at shift 0, some gradient (μ, α or γ) of the library exceeds 1e-4 in the vector-norm relative error, or the γ-gradient exceeds 1e-4 in the per-element max-relative error, in a case where my float32 recurrence at the same iterate stays below 1e-4 in that metric. This is evaluated per row (same data, seed, epoch and iterate) and printed as `rule_*` counts in the SUMMARY; the library, my float64 reference and my float32 control all receive the same float32 T. One failing case is recorded as an error row and does not stop the run. The library's sequential implementation and its autograd mode are reported against the same float64 reference.
 4. If a step fails for a reason that is not the library's fault, that clause is INCONCLUSIVE. The overall verdict for ae72972 is stated per clause, with its strength.
+
+## Run 3 results (ae72972; VM A: A100-SXM4-80GB + 16 vCPU, VM B: 31 vCPU; `lor_runs/run3/`)
+
+The harness files are identical to the committed ones (sha256 checked on both VMs), with no harness fixes. `test_hawkes_fast.py` passed on both VMs.
+
+**1. Speed** (median s/epoch, hub-and-spoke M = 1000, K = 3)
+
+| N | library GPU (blelloch; own `fit()` 0.2383 / 0.5073) | best multicore CPU (VM A, 16 threads) | **speed-up** | VM B 31 threads | authors' prefix scan on CPU (VM B, blelloch) |
+|---|---|---|---|---|---|
+| 131072 | 0.2383 | 0.0848 | **0.28x** | 0.1228 | 8.55 |
+| 262144 | 0.5067 | 0.1058 | **0.21x** | 0.1667 | 16.36 |
+
+- At the paper-time code, the library on an A100 is 3.5–4.8x *slower* than a well-implemented multicore CPU recurrence. My single-thread recurrence also beats it: 0.13 s and 0.23 s on VM B.
+- The ten CPU epochs are tightly spread: 0.076–0.089 s and 0.101–0.112 s on VM A.
+- The authors' own sequential CPU baseline takes 4.6 s/epoch at N = 16384. In the smoke run, the GPU took 0.029 s/epoch at that N, so the GPU is about 160x faster than the paper's baseline, consistent with the authors' "about 100x".
+- The paper's speed-up is therefore real against its own non-parallel baseline. It does not survive a good CPU implementation.
+- Side note: my single-thread arm on VM A at N = 262144 is bimodal (0.31–0.81 s, probably a noisy neighbour on the host). It does not enter the rule.
+
+**2. Scaling** (`fit()`, batch 2^19, allocator capped at 79 GiB)
+
+| N | ok | peak allocated | peak reserved | s/epoch |
+|---|---|---|---|---|
+| 2^24 | yes | 45.57 GiB | 56.32 GiB | 33.4 |
+| 2^25 | yes | 46.07 GiB | 56.88 GiB | 66.8 |
+| 2^26 | yes | 47.07 GiB | 58.01 GiB | 133.4 |
+
+The 2^26 peak matches the paper's 47.31 GiB. The scaling clause holds for the paper code.
+
+**3. Accuracy** (shift 0; `rule_*` = rows where the library exceeds 1e-4 while my float32 control at the same iterate stays below 1e-4; 50 rows = 5 seeds × 10 epochs)
+
+| setting, N | γ max-rel rows | γ norm rows | worst γ max-rel (library / control) | worst γ norm (library / control) |
+|---|---|---|---|---|
+| my data 10^2 | 2 | 0 | 2.1e-4 / 6.6e-6 | 5.5e-6 / 2.9e-7 |
+| my data 10^3 | 0 | 0 | 7.9e-5 / 1.2e-6 | 1.6e-5 / 9.7e-7 |
+| my data 10^4 | 11 | 0 | 4.9e-4 / 4.0e-6 | 5.5e-5 / 3.7e-6 |
+| my data 10^5 | 44 | 7 | 8.1e-4 / 1.3e-5 | 1.6e-4 / 1.0e-5 |
+| my data 10^6 | 50 | 50 | 8.5e-3 / 9.0e-5 | 2.4e-3 / 4.0e-5 |
+| authors' setting 10^2–10^5 | 0 | 0 | ≤ 1.3e-5 | ≤ 1.3e-5 |
+
+- μ and α never trigger the rule, in any row.
+- With all times shifted by 1e5 (extra evidence only), γ fails in essentially every row at every N. This is the absolute-time form the authors replaced in 858dc43.
+- The log-likelihood error is ≤ 1.9e-7 on my data. On the authors' setting it is 8.0e-4 at N = 10^5, identical in the library and in autograd. In float32 at that N, this reflects the size of the likelihood, not the scan.
+- Strength is moderate rather than strong: the failure needs my data, or large N, and the authors' own setting passes. Their rebuttal numbers (1.2–1.5e-3 at N = 500 and 10^4) show the same error class.
 
 ## Results (1x H200, 16 vCPU; run 2, `lor_runs/run2/`)
 

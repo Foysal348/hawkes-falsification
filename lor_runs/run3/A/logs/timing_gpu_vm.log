@@ -1,0 +1,150 @@
+ENV {"torch": "2.7.1+cu128", "cuda": "12.8", "python": "3.12.3", "gpu": "NVIDIA A100-SXM4-80GB", "device": "cuda", "torch_threads": 16, "numba_threads": 16, "cpus": 16, "cpus_affinity": 16, "numba_max_threads": 16, "numba": "0.61.2", "numpy": "2.2.6"}
+
+== N=32768 M=1000 K=3 T=2943.0
+{
+ "env": {
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "python": "3.12.3",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "device": "cuda",
+  "torch_threads": 16,
+  "numba_threads": 16,
+  "cpus": 16,
+  "cpus_affinity": 16,
+  "numba_max_threads": 16,
+  "numba": "0.61.2",
+  "numpy": "2.2.6"
+ },
+ "hawkes_file": "/root/HawkesTorch/src/hawkes/__init__.py",
+ "HawkesFullRank.__init__": "(self, M: int, gamma: torch.Tensor, init_scale=0.1, gamma_param=False, transformation=Transformation(forward=<built-in function softplus>, inverse=<function _softplus_inv at 0x2ac3c6167d80>), runtime_config=HawkesRuntimeConfig(deterministic_sim=False, profile_mem_iters=0, profile_mem_entries=100000, check_grad_epsilon=False, detect_anomalies=False, use_autograd_gradients=False, intensity_implementation='parallel', prefix_scan_implementation='blelloch'))",
+ "HawkesFullRank.nll": "(self, seq: hawkes.utils.utils.EventSequence, batch_size: int | None = None)",
+ "HawkesFullRank.fit": "(self, seq: hawkes.utils.utils.EventSequence, fit_config=HawkesFitConfig(num_steps=1000, batch_size=None, monitor_interval=100, learning_rate=0.01, l1_penalty=0.01, l1_hinge=1, nuc_penalty=0.01)) -> list[float]",
+ "HawkesFullRank.intensity_at_events": "(self, seq: hawkes.utils.utils.EventSequence | tuple[float, torch.Tensor, torch.Tensor], batch_prev_state: torch.Tensor | None = None, batch_start: int | None = None, batch_end: int | None = None, return_full_intensity=True, return_last_state=False, return_all_states=False) -> torch.Tensor",
+ "HawkesFullRank.simulate": "(self, until_time: float = inf, max_events: int = 1000) -> hawkes.utils.utils.EventSequence",
+ "HawkesRuntimeConfig": [
+  "deterministic_sim",
+  "profile_mem_iters",
+  "profile_mem_entries",
+  "check_grad_epsilon",
+  "detect_anomalies",
+  "use_autograd_gradients",
+  "intensity_implementation",
+  "prefix_scan_implementation"
+ ],
+ "HawkesFitConfig": [
+  "num_steps",
+  "batch_size",
+  "monitor_interval",
+  "learning_rate",
+  "l1_penalty",
+  "l1_hinge",
+  "nuc_penalty"
+ ],
+ "convention_check": {
+  "L_lib": -648.4253883361816,
+  "L_ref_same_index": -637.5685722189485,
+  "L_ref_transposed": -648.4254894085211
+ },
+ "alpha_convention": "transposed",
+ "param_names": {
+  "_inv_gamma": [
+   3
+  ],
+  "_inv_mu": [
+   6
+  ],
+  "_inv_alpha": [
+   3,
+   6,
+   6
+  ]
+ }
+}
+  lib_manual_gpu_blelloch          median 0.0486 s/epoch over 20 (min 0.0485, max 0.0490), peak GPU 2.18 GiB
+  lib_manual_gpu_hillis_steele     median 0.0899 s/epoch over 20 (min 0.0898, max 0.0905), peak GPU 2.30 GiB
+  lib_autograd_gpu                 median 0.2678 s/epoch over 20 (min 0.2675, max 0.2679), peak GPU 3.73 GiB
+Resetting CUDA peak memory stats, device was "cuda:0"
+  lib_fit_gpu                      median 0.0489 s/epoch over 20 (library fit() epoch_times)
+  my_cpu_float32_1thread           median 0.0714 s/epoch over 9 (min 0.0643, max 0.0717) threads=1
+  my_cpu_float32_allthreads        median 0.0713 s/epoch over 9 (min 0.0672, max 0.0741) threads=16
+
+== N=65536 M=1000 K=3 T=5830.4
+  lib_manual_gpu_blelloch          median 0.1065 s/epoch over 20 (min 0.1058, max 0.1083), peak GPU 4.25 GiB
+  lib_manual_gpu_hillis_steele     median 0.1847 s/epoch over 20 (min 0.1845, max 0.1851), peak GPU 4.49 GiB
+  lib_autograd_gpu                 median 0.6558 s/epoch over 20 (min 0.6552, max 0.6570), peak GPU 7.39 GiB
+Resetting CUDA peak memory stats, device was "cuda:0"
+  lib_fit_gpu                      median 0.1071 s/epoch over 20 (library fit() epoch_times)
+  my_cpu_float32_1thread           median 0.1104 s/epoch over 9 (min 0.1028, max 0.1117) threads=1
+  my_cpu_float32_allthreads        median 0.0751 s/epoch over 9 (min 0.0702, max 0.0793) threads=16
+
+== N=131072 M=1000 K=3 T=11703.2
+  lib_manual_gpu_blelloch          median 0.2383 s/epoch over 20 (min 0.2362, max 0.2395), peak GPU 8.41 GiB
+  lib_manual_gpu_hillis_steele     median 0.3843 s/epoch over 20 (min 0.3839, max 0.3851), peak GPU 8.90 GiB
+  lib_autograd_gpu                 median 1.4921 s/epoch over 20 (min 1.4915, max 1.4932), peak GPU 14.73 GiB
+Resetting CUDA peak memory stats, device was "cuda:0"
+  lib_fit_gpu                      median 0.2383 s/epoch over 20 (library fit() epoch_times)
+  my_cpu_float32_1thread           median 0.1755 s/epoch over 9 (min 0.1682, max 0.1872) threads=1
+  my_cpu_float32_allthreads        median 0.0848 s/epoch over 9 (min 0.0764, max 0.0892) threads=16
+
+== N=262144 M=1000 K=3 T=23439.8
+  lib_manual_gpu_blelloch          median 0.5067 s/epoch over 20 (min 0.5047, max 0.5098), peak GPU 16.73 GiB
+  lib_manual_gpu_hillis_steele     median 0.8061 s/epoch over 20 (min 0.8050, max 0.8070), peak GPU 17.70 GiB
+  lib_autograd_gpu                 median 3.2755 s/epoch over 20 (min 3.2739, max 3.2776), peak GPU 29.39 GiB
+Resetting CUDA peak memory stats, device was "cuda:0"
+  lib_fit_gpu                      median 0.5073 s/epoch over 20 (library fit() epoch_times)
+  my_cpu_float32_1thread           median 0.7130 s/epoch over 9 (min 0.3062, max 0.8088) threads=1
+  my_cpu_float32_allthreads        median 0.1058 s/epoch over 9 (min 0.1010, max 0.1120) threads=16
+
+== N=524288 M=1000 K=3 T=46805.3
+  lib_manual_gpu_blelloch          median 1.0603 s/epoch over 20 (min 1.0586, max 1.0635), peak GPU 33.35 GiB
+  lib_manual_gpu_hillis_steele     median 1.6877 s/epoch over 20 (min 1.6853, max 1.6892), peak GPU 35.30 GiB
+  lib_autograd_gpu                 median 7.2033 s/epoch over 20 (min 7.2015, max 7.2083), peak GPU 58.72 GiB
+Resetting CUDA peak memory stats, device was "cuda:0"
+  lib_fit_gpu                      median 1.0609 s/epoch over 20 (library fit() epoch_times)
+  my_cpu_float32_1thread           median 0.5967 s/epoch over 9 (min 0.5852, max 0.6012) threads=1
+  my_cpu_float32_allthreads        median 0.1476 s/epoch over 9 (min 0.1444, max 0.1509) threads=16
+  authors_sequential_cpu N=4096 threads=1: 1.16 s/epoch
+  authors_sequential_cpu N=4096 threads=16: 1.13 s/epoch
+  authors_sequential_cpu N=8192 threads=1: 2.29 s/epoch
+  authors_sequential_cpu N=8192 threads=16: 2.27 s/epoch
+  authors_sequential_cpu N=16384 threads=1: 4.59 s/epoch
+  authors_sequential_cpu N=16384 threads=16: 4.60 s/epoch
+SUMMARY (median s/epoch)
+  gpu_vm N=32768 lib_manual_gpu_blelloch              0.0486
+  gpu_vm N=32768 lib_manual_gpu_hillis_steele         0.0899
+  gpu_vm N=32768 lib_autograd_gpu                     0.2678
+  gpu_vm N=32768 lib_fit_gpu                          0.0489
+  gpu_vm N=32768 my_cpu_float32_1thread               0.0714
+  gpu_vm N=32768 my_cpu_float32_allthreads            0.0713
+  gpu_vm N=65536 lib_manual_gpu_blelloch              0.1065
+  gpu_vm N=65536 lib_manual_gpu_hillis_steele         0.1847
+  gpu_vm N=65536 lib_autograd_gpu                     0.6558
+  gpu_vm N=65536 lib_fit_gpu                          0.1071
+  gpu_vm N=65536 my_cpu_float32_1thread               0.1104
+  gpu_vm N=65536 my_cpu_float32_allthreads            0.0751
+  gpu_vm N=131072 lib_manual_gpu_blelloch              0.2383
+  gpu_vm N=131072 lib_manual_gpu_hillis_steele         0.3843
+  gpu_vm N=131072 lib_autograd_gpu                     1.4921
+  gpu_vm N=131072 lib_fit_gpu                          0.2383
+  gpu_vm N=131072 my_cpu_float32_1thread               0.1755
+  gpu_vm N=131072 my_cpu_float32_allthreads            0.0848
+  gpu_vm N=262144 lib_manual_gpu_blelloch              0.5067
+  gpu_vm N=262144 lib_manual_gpu_hillis_steele         0.8061
+  gpu_vm N=262144 lib_autograd_gpu                     3.2755
+  gpu_vm N=262144 lib_fit_gpu                          0.5073
+  gpu_vm N=262144 my_cpu_float32_1thread               0.7130
+  gpu_vm N=262144 my_cpu_float32_allthreads            0.1058
+  gpu_vm N=524288 lib_manual_gpu_blelloch              1.0603
+  gpu_vm N=524288 lib_manual_gpu_hillis_steele         1.6877
+  gpu_vm N=524288 lib_autograd_gpu                     7.2033
+  gpu_vm N=524288 lib_fit_gpu                          1.0609
+  gpu_vm N=524288 my_cpu_float32_1thread               0.5967
+  gpu_vm N=524288 my_cpu_float32_allthreads            0.1476
+  gpu_vm N=4096 authors_sequential_cpu_1threads      1.1577
+  gpu_vm N=4096 authors_sequential_cpu_16threads     1.1350
+  gpu_vm N=8192 authors_sequential_cpu_1threads      2.2885
+  gpu_vm N=8192 authors_sequential_cpu_16threads     2.2716
+  gpu_vm N=16384 authors_sequential_cpu_1threads      4.5936
+  gpu_vm N=16384 authors_sequential_cpu_16threads     4.6033
+DONE timing
