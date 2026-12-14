@@ -1,0 +1,11 @@
+{
+  "claim_id": "2604.01342/figure-2",
+  "reported": "about 100x GPU speed-up over a sequential CPU recurrence (authors' comment; claim card criterion: >= 10x vs a well-implemented multicore CPU recurrence)",
+  "measured": {"speedup_vs_multicore_cpu_N131072": 0.28, "speedup_vs_multicore_cpu_N262144": 0.21},
+  "tolerance": "speed falsified if < 10x at both N",
+  "verdict": "falsified (speed: strong; gamma-gradient accuracy: moderate, on my data only); scaling not falsified (N=2^26 at 47.07 GiB peak, paper 47.31 GiB)",
+  "code_under_test": "HawkesTorch commit ae72972b6c5ddae0062fc4759f2f656ff1e418bd",
+  "entrypoint": "falsify/hawkes_paper_bench.py",
+  "raw_results": "lor_runs/run3/",
+  "hardware": "1x NVIDIA A100-SXM4-80GB + 16 vCPU (GPU VM); 31 vCPU CPU VM"
+}
