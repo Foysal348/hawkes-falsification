@@ -1,0 +1,9 @@
+# Run 3 (the deciding run), exact versions from lor_runs/run3/*/results/pip_freeze_*.txt
+# GPU VM: pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128
+# CPU VM: pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+torch==2.7.1
+numba==0.61.2
+numpy==2.2.6
+scipy==1.15.3
+# Library under test: HawkesTorch at commit ae72972b6c5ddae0062fc4759f2f656ff1e418bd (PYTHONPATH=<checkout>/src)
+# Full command sequence: docs/LOR_PROMPT_H3.txt
