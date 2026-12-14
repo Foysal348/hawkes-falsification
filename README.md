@@ -188,3 +188,7 @@ the gamma-gradient fix, and HEAD 52b7bbf with and without CUB) are reported next
    - **FALSIFIED (accuracy)** if the intensity error exceeds 1e-5, or any gradient error (mu, alpha, gamma) exceeds 1e-4.
    - The end-to-end columns, the N = 10^7 run and the time-shift test are reported as extra evidence, not as the deciding test.
 4. If none of the three triggers, the verdict is NOT FALSIFIED. If a step fails for a reason that is not the library's fault, that clause is INCONCLUSIVE.
+
+## Agent trace
+
+Raw Claude Code session (personal data removed): [Foysal348/neurips26-falsification-trace](https://huggingface.co/datasets/Foysal348/neurips26-falsification-trace). The GPU/CPU runs were executed on Lor Compute VMs from the prompts in `docs/` (Lor's outputs are in this repository).
